@@ -126,11 +126,6 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <input type="range" id="contrast" min="0" max="100" value="70" aria-label="Shading contrast">
     </section>
     <section>
-      <h3>Measurements</h3>
-      <table id="meas"><thead><tr><th></th><th>Left</th><th>Right</th><th>Total</th></tr></thead><tbody></tbody></table>
-      <p class="note">Volume is what each closed pial surface encloses, so it includes the sulcal CSF inside the hull of each gyrus; it isn't a gray+white tissue volume. Dimensions are in scanner mm.</p>
-    </section>
-    <section>
       <h3>Rendering</h3>
       <div class="seg" id="mode">
         <button data-r="std" aria-pressed="true">Standard</button><button data-r="cine" aria-pressed="false">Cinematic</button>
@@ -166,6 +161,12 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
     <section>
       <h3>Label dataset</h3>
       <div class="seg" id="lset" style="margin:8px 0"><button data-l="clean" aria-pressed="true">Cleaned</button><button data-l="painted" aria-pressed="false">Hand-painted (backup)</button></div>
+    </section>
+    <section>
+      <details id="measPop"><summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)">Measurements</summary>
+      <table id="meas"><thead><tr><th></th><th>Left</th><th>Right</th><th>Total</th></tr></thead><tbody></tbody></table>
+      <p class="note">Volume is what each closed pial surface encloses, so it includes the sulcal CSF inside the hull of each gyrus; it isn't a gray+white tissue volume. Dimensions are in scanner mm.</p>
+    </details>
     </section>
   </aside>
 </main>
@@ -391,8 +392,7 @@ function meas(){
     ['Surface area',(L.area/100).toFixed(0)+' cm²',(R.area/100).toFixed(0)+' cm²',((L.area+R.area)/100).toFixed(0)+' cm²'],
     ['Width',dim(L,0).toFixed(0)+' mm',dim(R,0).toFixed(0)+' mm',tot(0).toFixed(0)+' mm'],
     ['Front–back',dim(L,1).toFixed(0)+' mm',dim(R,1).toFixed(0)+' mm',tot(1).toFixed(0)+' mm'],
-    ['Top–bottom',dim(L,2).toFixed(0)+' mm',dim(R,2).toFixed(0)+' mm',tot(2).toFixed(0)+' mm'],
-    ['Triangles',L.nf.toLocaleString(),R.nf.toLocaleString(),(L.nf+R.nf).toLocaleString()]];
+    ['Top–bottom',dim(L,2).toFixed(0)+' mm',dim(R,2).toFixed(0)+' mm',tot(2).toFixed(0)+' mm']];
   $('#meas tbody').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
 }
 
