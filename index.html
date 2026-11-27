@@ -100,12 +100,35 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <p class="note">Insula and circular sulcus stay fixed. The opercula stretch away elastically from that hinge, and the surface never tears.</p>
     </section>
     <section>
+      <h3>Gyri</h3>
+      <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places. Use Edit to correct them.</div>
+      <div class="seg"><button id="gyClear">Clear selection</button></div>
+      <div id="gylist"></div>
+      <div class="seg" style="margin-top:10px"><button id="editBtn" aria-pressed="false">Edit labels</button></div>
+      <div id="editCtl" hidden>
+        <p class="note">Pick a gyrus in the list, then click or drag on the brain. In edit mode, right-drag rotates and scroll zooms.</p>
+        <div class="seg" id="tool"><button data-t="push" aria-pressed="true">Push</button><button data-t="pull" aria-pressed="false">Pull back</button><button data-t="brush" aria-pressed="false">Paint</button><button data-t="fill" aria-pressed="false">Fill patch</button></div>
+        <p class="note" id="toolHelp">Push: drag from inside the selected gyrus across its border; the border moves outward under the brush, taking over the neighbour.</p>
+        <div class="row"><input type="checkbox" id="stopSulc" checked><label for="stopSulc">Stop at sulcal fundi</label></div>
+        <div class="lab"><span>Brush radius</span><span id="brv">4 mm</span></div>
+        <input type="range" id="brush" min="1" max="15" value="4" aria-label="Brush radius">
+        <div class="seg"><button id="undo">Undo</button><button id="resetGy">Reset to draft</button></div>
+        <div class="seg" style="margin-top:8px"><button id="copyEd">Copy corrections</button><button id="applyEd">Apply pasted</button></div>
+        <textarea id="edTxt" placeholder="Corrections appear here; paste some in and press Apply pasted" aria-label="Corrections"></textarea>
+      </div>
+    </section>
+    <section>
       <h3>Surface shading</h3>
       <div class="seg" id="shade">
         <button data-s="depth" aria-pressed="true">Sulcal depth</button><button data-s="curv" aria-pressed="false">Curvature</button><button data-s="plain" aria-pressed="false">Plain</button><button data-s="gyri" aria-pressed="false">Gyri</button>
       </div>
       <div class="lab"><span>Contrast</span></div>
       <input type="range" id="contrast" min="0" max="100" value="70" aria-label="Shading contrast">
+    </section>
+    <section>
+      <h3>Measurements</h3>
+      <table id="meas"><thead><tr><th></th><th>Left</th><th>Right</th><th>Total</th></tr></thead><tbody></tbody></table>
+      <p class="note">Volume is what each closed pial surface encloses, so it includes the sulcal CSF inside the hull of each gyrus; it isn't a gray+white tissue volume. Dimensions are in scanner mm.</p>
     </section>
     <section>
       <h3>Rendering</h3>
@@ -141,28 +164,8 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       </div>
     </section>
     <section>
-      <h3>Gyri</h3>
-      <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places. Use Edit to correct them.</div>
-      <div class="seg"><button id="gyClear">Clear selection</button></div>
+      <h3>Label dataset</h3>
       <div class="seg" id="lset" style="margin:8px 0"><button data-l="clean" aria-pressed="true">Cleaned</button><button data-l="painted" aria-pressed="false">Hand-painted (backup)</button></div>
-      <div id="gylist"></div>
-      <div class="seg" style="margin-top:10px"><button id="editBtn" aria-pressed="false">Edit labels</button></div>
-      <div id="editCtl" hidden>
-        <p class="note">Pick a gyrus in the list, then click or drag on the brain. In edit mode, right-drag rotates and scroll zooms.</p>
-        <div class="seg" id="tool"><button data-t="push" aria-pressed="true">Push</button><button data-t="pull" aria-pressed="false">Pull back</button><button data-t="brush" aria-pressed="false">Paint</button><button data-t="fill" aria-pressed="false">Fill patch</button></div>
-        <p class="note" id="toolHelp">Push: drag from inside the selected gyrus across its border; the border moves outward under the brush, taking over the neighbour.</p>
-        <div class="row"><input type="checkbox" id="stopSulc" checked><label for="stopSulc">Stop at sulcal fundi</label></div>
-        <div class="lab"><span>Brush radius</span><span id="brv">4 mm</span></div>
-        <input type="range" id="brush" min="1" max="15" value="4" aria-label="Brush radius">
-        <div class="seg"><button id="undo">Undo</button><button id="resetGy">Reset to draft</button></div>
-        <div class="seg" style="margin-top:8px"><button id="copyEd">Copy corrections</button><button id="applyEd">Apply pasted</button></div>
-        <textarea id="edTxt" placeholder="Corrections appear here; paste some in and press Apply pasted" aria-label="Corrections"></textarea>
-      </div>
-    </section>
-    <section>
-      <h3>Measurements</h3>
-      <table id="meas"><thead><tr><th></th><th>Left</th><th>Right</th><th>Total</th></tr></thead><tbody></tbody></table>
-      <p class="note">Volume is what each closed pial surface encloses, so it includes the sulcal CSF inside the hull of each gyrus; it isn't a gray+white tissue volume. Dimensions are in scanner mm.</p>
     </section>
   </aside>
 </main>
