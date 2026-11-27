@@ -58,6 +58,7 @@ details.lobe{margin:4px 0}details.lobe summary{cursor:pointer;font-weight:600;fo
 #pick{position:absolute;left:12px;bottom:34px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;pointer-events:none}
 textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
 .draft{background:light-dark(#fff3d6,#3a3220);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
+@media(max-width:600px){.fig{height:78vh!important}#views button{min-height:30px;padding:3px 8px;font-size:12px}#labTog{margin-left:0!important}#hint{display:none}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.fig{height:62vh}aside{overflow:visible}}
 </style>
 </head>
@@ -73,6 +74,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <button data-v="L">Left</button><button data-v="R">Right</button><button data-v="A">Front</button><button data-v="P">Back</button><button data-v="S">Top</button><button data-v="I">Bottom</button>
       <button data-v="ML">Left medial</button><button data-v="MR">Right medial</button>
       <button id="spin" aria-pressed="false">Spin</button>
+      <label id="sylQuick" style="display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:180px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600">Sylvian spread<input type="range" id="spreadQ" min="0" max="100" value="0" aria-label="Sylvian spread" style="flex:1;min-height:32px"></label>
       <button id="labTog" aria-pressed="false" style="margin-left:auto;font-weight:800">Colour labels</button>
     </div>
     <div id="hint" hidden>Keys 1–6 jump to views · L toggles colour labels · click the brain to name a gyrus</div>
@@ -203,7 +205,7 @@ const showM=new THREE.ShaderMaterial({uniforms:{tAcc:{value:null},expo:{value:1.
   void main(){vec4 c=texture2D(tAcc,vUv);float a=c.a;if(a<1e-4){gl_FragColor=vec4(0.);return;}
   vec3 col=aces(c.rgb/a*expo);col=pow(col,vec3(1./2.2));gl_FragColor=vec4(col*a,a);}`});
 const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blendM);quad.frustumCulled=false;qScene.add(quad);
-function sizeRT(){const w=Math.max(4,Math.round(fig.clientWidth*renderer.getPixelRatio())),h=Math.max(4,Math.round(fig.clientHeight*renderer.getPixelRatio()));[rtF,rtA,rtB].forEach(r=>r.setSize(w,h));nAcc=0}
+function sizeRT(){const w=Math.max(4,Math.round(cv.clientWidth*renderer.getPixelRatio())),h=Math.max(4,Math.round(cv.clientHeight*renderer.getPixelRatio()));[rtF,rtA,rtB].forEach(r=>r.setSize(w,h));nAcc=0}
 const reset=()=>{nAcc=0};
 const DU={uDet:{value:0},uVes:{value:.068},uTex:{value:.2}};
 const NOISE=`vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}
@@ -279,7 +281,7 @@ function setCine(on){cine=on;$('#cineCtl').hidden=!on;
   key.visible=rim.visible=!on;keyC.visible=skyC.visible=skyC2.visible=on;hemi.intensity=on?.06:.5;
   for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on}
   colour();sizeRT();}
-const resize=()=>{const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
+const resize=()=>{const vb=document.getElementById('views');cv.style.top=(innerWidth<600&&vb&&!vb.hidden)?(vb.offsetTop+vb.offsetHeight+6)+'px':'0px';cv.style.height=(fig.clientHeight-parseFloat(cv.style.top))+'px';const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 (function loop(){requestAnimationFrame(loop);if(spin){root.rotation.z+=.004;nAcc=0}controls.update();
   if(!cine){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
@@ -333,7 +335,7 @@ async function load(){
   loadEdits();buildList();
   const c=new THREE.Box3().union(H.lh.mesh.geometry.boundingBox).union(H.rh.mesh.geometry.boundingBox).getCenter(new THREE.Vector3());
   inner.position.copy(c).negate();
-  busyEl.hidden=true;$('#views').hidden=false;$('#hint').hidden=false;
+  busyEl.hidden=true;$('#views').hidden=false;resize();$('#hint').hidden=false;
   colour();arrange();meas();view('L');
 }
 load().catch(e=>fail(e.message));
@@ -373,7 +375,7 @@ function view(v){
   if(v==='ML'||v==='MR'){const show=v==='ML'?'lh':'rh';$('#vis-lh').checked=show==='lh';$('#vis-rh').checked=show==='rh';arrange()}
   const b=worldBox();if(b.isEmpty())return;const s=b.getSize(new THREE.Vector3()).length(),t=b.getCenter(new THREE.Vector3());
   controls.target.copy(t);camera.near=s/100;camera.far=s*20;camera.updateProjectionMatrix();
-  const dir={L:[-1,0,0],R:[1,0,0],A:[0,1,0],P:[0,-1,0],S:[0,0,1],I:[0,0,-1],ML:[1,0,0],MR:[-1,0,0]}[v],d=s*1.5;
+  const dir={L:[-1,0,0],R:[1,0,0],A:[0,1,0],P:[0,-1,0],S:[0,0,1],I:[0,0,-1],ML:[1,0,0],MR:[-1,0,0]}[v],_r=s/2,_vf=camera.fov*Math.PI/360,_hf=Math.atan(Math.tan(_vf)*camera.aspect),d=_r/Math.sin(Math.min(_vf,_hf))*1.02;
   camera.up.set(0,0,1);if(v==='S'||v==='I')camera.up.set(0,1,0);
   camera.position.set(t.x+dir[0]*d,t.y+dir[1]*d,t.z+dir[2]*d);camera.lookAt(t);controls.update();
 }
@@ -399,7 +401,8 @@ function applySpread(){
     pa.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()}
   nAcc=0;
 }
-$('#spread').addEventListener('input',applySpread);
+$('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
+$('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
 // ---------- hide / show gyri
 function rebuildIndex(){
   for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
