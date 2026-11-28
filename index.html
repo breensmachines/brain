@@ -340,7 +340,7 @@ async function load(){
   }
   for(const h of ['lh','rh']){
     busyEl.textContent='Loading gyral segmentation…';
-    if(!(window.SEG&&SEG[h]))await addScript('data/'+h+'_seg.js?v=18');
+    if(!(window.SEG&&SEG[h]))await addScript('data/'+h+'_seg.js?v=19');
     const nv=H[h].m.nv,bin=atob(SEG[h]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);delete SEG[h];
     const patch=u8.slice(0,nv),draft=u8.slice(nv,2*nv),Di=new Int16Array(u8.slice(2*nv,2*nv+nv*6).buffer),painted=u8.length>=8*nv+nv?u8.slice(8*nv,9*nv):null,D=new Float32Array(nv*3);for(let i=0;i<nv*3;i++)D[i]=Di[i]/100;
     const g=H[h].mesh.geometry;
