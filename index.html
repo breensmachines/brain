@@ -95,6 +95,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <input type="range" id="gap" min="0" max="80" value="0" aria-label="Hemisphere separation">
       <div class="lab"><span>Explode: lobes, then gyri</span><span id="expv">0%</span></div>
       <input type="range" id="explode" min="0" max="100" value="0" aria-label="Explode lobes then gyri">
+      <div class="row"><input type="checkbox" id="cutOn" checked><label for="cutOn">Show cut faces (white matter inside, cortex at the edge)</label></div>
     </section>
     <section>
       <h3>Sylvian fissure</h3>
@@ -294,7 +295,7 @@ function cineSample(){
 }
 function setCine(on){cine=on;$('#cineCtl').hidden=!on;try{orbLight.visible=orbOn&&!on}catch(e){}
   key.visible=rim.visible=!on;try{if(orbOn&&!on)key.visible=false}catch(e){}keyC.visible=skyC.visible=skyC2.visible=on;hemi.intensity=on?.06:.5;
-  for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on}
+  for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on;for(const m of [H[h].inner,H[h].rim])if(m)m.castShadow=m.receiveShadow=on}
   colour();sizeRT();}
 const resize=()=>{const vb=document.getElementById('views');cv.style.top=(innerWidth<600&&vb&&!vb.hidden)?(vb.offsetTop+vb.offsetHeight+6)+'px':'0px';cv.style.height=(fig.clientHeight-parseFloat(cv.style.top))+'px';const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
@@ -378,6 +379,7 @@ function colour(){
     }
     a.needsUpdate=true;
   }
+  try{colourShells()}catch(e){}
   nAcc=0;
 }
 function opacity(h){const mt=H[h].mesh.material,o=$('#op-'+h).value/100;mt.opacity=o;mt.transparent=o<1;mt.depthWrite=o>=1;mt.needsUpdate=true;nAcc=0}
@@ -469,7 +471,44 @@ function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer+':'+[
       if(phase){const ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue}
       out[n++]=a;out[n++]=b;out[n++]=c}
     mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}
-  nAcc=0;try{_wbc=null}catch(e){}}
+  nAcc=0;try{_wbc=null}catch(e){}
+  buildShells(phase>0||hiddenL.size>0)}
+// ---------- cut faces of separated pieces: inner white-matter wall ~2.5 mm under the pial surface + grey-matter rim at the open edge
+const THICK=2.5;
+function baseNormals(G){if(G.bn)return G.bn;const b=G.base,ix=G.idx0,n=G.gy.length,N=new Float32Array(n*3);
+  for(let f=0;f<ix.length;f+=3){const a=ix[f]*3,c=ix[f+1]*3,d=ix[f+2]*3;const ux=b[c]-b[a],uy=b[c+1]-b[a+1],uz=b[c+2]-b[a+2],vx=b[d]-b[a],vy=b[d+1]-b[a+1],vz=b[d+2]-b[a+2];
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const k of [a,c,d]){N[k]+=nx;N[k+1]+=ny;N[k+2]+=nz}}
+  const {off,lst}=nbrs(G);let cur=N;
+  for(let it=0;it<4;it++){const nx=new Float32Array(n*3);for(let i=0;i<n;i++){let sx=cur[i*3],sy=cur[i*3+1],sz=cur[i*3+2];for(let k=off[i];k<off[i+1];k++){const j=lst[k];sx+=cur[j*3];sy+=cur[j*3+1];sz+=cur[j*3+2]}nx[i*3]=sx;nx[i*3+1]=sy;nx[i*3+2]=sz}cur=nx}
+  for(let i=0;i<n;i++){const L=Math.hypot(cur[i*3],cur[i*3+1],cur[i*3+2])||1;cur[i*3]/=L;cur[i*3+1]/=L;cur[i*3+2]/=L}
+  return G.bn=cur}
+function buildShells(on){
+  for(const h in H){const G=H[h];
+    if(!on||!$('#cutOn').checked){if(G.inner)G.inner.visible=false;if(G.rim)G.rim.visible=false;continue}
+    const n=G.gy.length,ix=G.mesh.geometry.index.array;baseNormals(G);
+    // inner wall: same faces as the visible piece, reversed
+    const ii=new Uint32Array(ix.length);for(let f=0;f<ix.length;f+=3){ii[f]=ix[f];ii[f+1]=ix[f+2];ii[f+2]=ix[f+1]}
+    // open-edge (boundary) edges: used by exactly one kept face
+    const cnt=new Map();for(let f=0;f<ix.length;f+=3)for(let e=0;e<3;e++){const a=ix[f+e],b=ix[f+(e+1)%3],k=a<b?a*n+b:b*n+a;cnt.set(k,(cnt.get(k)||0)+1)}
+    const rq=[];for(const [k,c] of cnt)if(c===1){const a=Math.floor(k/n),b=k-a*n;rq.push(a,b,b+n,a,b+n,a+n)}
+    if(!G.inner){
+      G.inner=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,side:THREE.DoubleSide}));
+      G.inner.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));G.inner.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));
+      G.rim=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:0,side:THREE.DoubleSide}));
+      G.rim.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));G.rim.geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*6),3));
+      G.mesh.add(G.inner);G.mesh.add(G.rim)}
+    G.inner.geometry.setIndex(new THREE.BufferAttribute(ii,1));G.rim.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(rq),1));
+    G.inner.visible=G.rim.visible=true;G.inner.castShadow=G.inner.receiveShadow=G.rim.castShadow=G.rim.receiveShadow=cine}
+  placeShells();colourShells()}
+function placeShells(){for(const h in H){const G=H[h];if(!G.inner||!G.inner.visible)continue;
+  const a=G.mesh.geometry.attributes.position.array,bn=G.bn,ip=G.inner.geometry.attributes.position.array,rp=G.rim.geometry.attributes.position.array,n=G.gy.length;
+  for(let i=0;i<n*3;i++){const q=a[i]-THICK*bn[i];ip[i]=q;rp[i]=a[i];rp[n*3+i]=q}
+  G.inner.geometry.attributes.position.needsUpdate=true;G.rim.geometry.attributes.position.needsUpdate=true;
+  G.inner.geometry.computeVertexNormals();G.rim.geometry.computeVertexNormals();G.inner.geometry.computeBoundingSphere();G.rim.geometry.computeBoundingSphere()}}
+function colourShells(){const wc=new THREE.Color($('#col-wm').value);if(cine)wc.convertSRGBToLinear();
+  for(const h in H){const G=H[h];if(!G.inner||!G.inner.visible)continue;const mc=G.mesh.geometry.attributes.color.array,ic=G.inner.geometry.attributes.color.array,rc=G.rim.geometry.attributes.color.array,n=G.gy.length;
+    for(let i=0;i<n;i++){ic[i*3]=wc.r;ic[i*3+1]=wc.g;ic[i*3+2]=wc.b;for(let c=0;c<3;c++){const v=mc[i*3+c]*.85;rc[i*3+c]=v;rc[n*3+i*3+c]=v}}
+    G.inner.geometry.attributes.color.needsUpdate=true;G.rim.geometry.attributes.color.needsUpdate=true}}
 const hiddenL=new Set();const CSI=GN.indexOf('Circular sulcus of insula');
 let labVer=0;
 // ---------- Sylvian spread
@@ -479,8 +518,9 @@ function applySpread(){
   for(const h in H){const {base,D,mesh}=H[h];if(!D)continue;const pa=mesh.geometry.attributes.position,a=pa.array,E=explodeOffsets(h,x);
     for(let i=0;i<a.length;i++)a[i]=base[i]+t*D[i]+E[i];
     pa.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()}
-  nAcc=0;
+  placeShells();nAcc=0;
 }
+$('#cutOn').addEventListener('change',()=>{idxKey='';applySpread()});
 $('#explode').addEventListener('input',()=>{applySpread();arrange()});
 $('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
 $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
