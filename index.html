@@ -54,7 +54,7 @@ th{font-weight:600;color:var(--mute)}
 .gy button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .gy button:focus-visible{outline:2px solid var(--lh)}
 .sw{width:14px;height:14px;border-radius:4px}
-details.lobe{margin:4px 0}details.lobe summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+details.lobe{margin:4px 0}details.lobe summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0;display:flex;align-items:center;gap:6px}details.lobe summary::before{content:'▸';font-size:11px;color:var(--mute)}details.lobe[open] summary::before{content:'▾'}details.lobe summary::-webkit-details-marker{display:none}.ln{flex:1}.lb{display:flex;gap:4px}.lb button{min-height:26px;padding:2px 8px;font-size:12px;font-weight:600}details.lobe.off .ln{opacity:.45;text-decoration:line-through}
 #pick{position:absolute;left:12px;bottom:34px;z-index:3;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;pointer-events:none}
 textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
 .draft{background:light-dark(#fff3d6,#3a3220);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
@@ -105,7 +105,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <h3>Gyri</h3>
       <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places. Use Edit to correct them.</div>
       <div class="row"><input type="checkbox" id="hoverOn" checked><label for="hoverOn">Live label under the mouse</label></div>
-      <div class="seg"><button id="gyClear">Clear selection</button></div>
+      <div class="seg"><button id="gyClear">Clear selection</button><button id="showAllL" hidden>Show all lobes</button></div>
       <div id="gylist"></div>
       <div class="seg" style="margin-top:10px"><button id="editBtn" aria-pressed="false">Edit labels</button></div>
       <div id="editCtl" hidden>
@@ -465,12 +465,18 @@ function explodeOffsets(h,x){const G=H[h],b=G.base,gy=G.gy,n=gy.length,off=new F
   for(let i=0;i<n;i++){const g=gy[i];if(g===MW)continue;const l=LOBE_OF[g],ld=LD[l],gd=GD[g];
     for(let k=0;k<3;k++)off[i*3+k]=a*26*ld[k]+bb*16*gd[k]}
   return off}
-function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer;if(k===idxKey)return;idxKey=k;
+function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer+':'+[...hiddenL].sort().join(',');if(k===idxKey)return;idxKey=k;
   for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
-    if(!phase){mesh.geometry.setIndex(new THREE.BufferAttribute(idx0,1));continue}
-    const grp=phase===1?(i=>LOBE_OF[gy[i]]):(i=>gy[i]);const out=new Uint32Array(idx0.length);let n=0;
-    for(let f=0;f<idx0.length;f+=3){const a=idx0[f],b=idx0[f+1],c=idx0[f+2],ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue;out[n++]=a;out[n++]=b;out[n++]=c}
-    mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}}
+    if(!phase&&!hiddenL.size){mesh.geometry.setIndex(new THREE.BufferAttribute(idx0,1));continue}
+    const hid=i=>hiddenL.has(LOBE_OF[gy[i]]);
+    const grp=phase===1?(i=>LOBE_OF[gy[i]]):phase===2?(i=>gy[i]):(i=>0);const out=new Uint32Array(idx0.length);let n=0;
+    for(let f=0;f<idx0.length;f+=3){const a=idx0[f],b=idx0[f+1],c=idx0[f+2];
+      if(hiddenL.size&&(hid(a)||hid(b)||hid(c)))continue;
+      if(phase){const ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue}
+      out[n++]=a;out[n++]=b;out[n++]=c}
+    mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}
+  nAcc=0;try{_wbc=null}catch(e){}}
+const hiddenL=new Set();
 let labVer=0;
 // ---------- Sylvian spread
 function applySpread(){
@@ -485,23 +491,23 @@ $('#explode').addEventListener('input',()=>{applySpread();arrange()});
 $('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
 $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
 // ---------- hide / show gyri
-function rebuildIndex(){labVer++;idxKey='';const ex=+$('#explode').value/100;if(ex>0){applySpread();return}
-  for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
-    if(!hiddenG.size){mesh.geometry.setIndex(new THREE.BufferAttribute(idx0,1));continue}
-    const out=new Uint32Array(idx0.length);let n=0;
-    for(let f=0;f<idx0.length;f+=3){const a=idx0[f],b=idx0[f+1],c=idx0[f+2];
-      if(hiddenG.has(gy[a])&&hiddenG.has(gy[b])&&hiddenG.has(gy[c]))continue;out[n++]=a;out[n++]=b;out[n++]=c}
-    mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}
-  nAcc=0;
-}
+function rebuildIndex(){labVer++;idxKey='';const ex=+$('#explode').value/100;if(ex>0){applySpread();return}explodeIndex(0)}
+function lobeVis(){explodeIndex(+$('#explode').value/100);buildList();$('#showAllL').hidden=!hiddenL.size}
 function buildList(){
   $('#gylist').innerHTML=LOBES.map(lb=>{const ids=GN.map((_,i)=>i).filter(i=>GL[i]===lb);if(!ids.length)return'';
-    return '<details class="lobe" '+(lb==='Insula'?'open':'')+'><summary>'+lb+' lobe'.replace(' lobe',lb==='Insula'||lb==='Other'?'':' lobe')+' ('+ids.length+')</summary>'+
+    const li=LOBES.indexOf(lb),hid=hiddenL.has(li),solo=hiddenL.size===LOBES.length-1&&!hid;
+    return '<details class="lobe'+(hid?' off':'')+'" '+(lb==='Insula'?'open':'')+'><summary><span class="ln">'+(lb==='Other'?'Cut surface':lb+(lb==='Insula'?'':' lobe'))+' ('+ids.length+')</span><span class="lb"><button data-lh="'+li+'" aria-pressed="'+hid+'">'+(hid?'Show':'Hide')+'</button><button data-ls="'+li+'" aria-pressed="'+solo+'">Isolate</button></span></summary>'+
     ids.map(i=>'<div class="gy"><span class="sw" style="background:#'+GCOL[i].getHexString()+'"></span><button data-g="'+i+'" aria-pressed="'+(selG===i)+'">'+GN[i]+'</button></div>').join('')+'</details>'}).join('');
 }
-$('#gylist').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=+b.dataset.g;selG=selG===g?-1:g;
+$('#gylist').addEventListener('click',e=>{const lh=e.target.closest('button[data-lh]'),ls=e.target.closest('button[data-ls]');
+  if(lh||ls){e.preventDefault();e.stopPropagation();const open=[...document.querySelectorAll('#gylist details')].map(d=>d.open);
+    if(lh){const l=+lh.dataset.lh;hiddenL.has(l)?hiddenL.delete(l):hiddenL.add(l)}
+    else{const l=+ls.dataset.ls,solo=hiddenL.size===LOBES.length-1&&!hiddenL.has(l);hiddenL.clear();if(!solo)LOBES.forEach((_,i)=>{if(i!==l)hiddenL.add(i)})}
+    lobeVis();document.querySelectorAll('#gylist details').forEach((d,i)=>d.open=open[i]);return}
+  const b=e.target.closest('button[data-g]');if(!b)return;const g=+b.dataset.g;selG=selG===g?-1:g;
   $('#gylist').querySelectorAll('button[data-g]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.g===selG));colour()});
 
+$('#showAllL').addEventListener('click',()=>{const open=[...document.querySelectorAll('#gylist details')].map(d=>d.open);hiddenL.clear();lobeVis();document.querySelectorAll('#gylist details').forEach((d,i)=>d.open=open[i])});
 $('#gyClear').addEventListener('click',()=>{selG=-1;buildList();colour()});
 // ---------- picking
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
