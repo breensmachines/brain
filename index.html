@@ -95,7 +95,6 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <input type="range" id="gap" min="0" max="80" value="0" aria-label="Hemisphere separation">
       <div class="lab"><span>Explode: lobes, then gyri</span><span id="expv">0%</span></div>
       <input type="range" id="explode" min="0" max="100" value="0" aria-label="Explode lobes then gyri">
-      <div class="row"><input type="checkbox" id="capOn" checked><label for="capOn">Cap the open edges of separated or hidden pieces</label></div>
     </section>
     <section>
       <h3>Sylvian fissure</h3>
@@ -295,7 +294,7 @@ function cineSample(){
 }
 function setCine(on){cine=on;$('#cineCtl').hidden=!on;try{orbLight.visible=orbOn&&!on}catch(e){}
   key.visible=rim.visible=!on;try{if(orbOn&&!on)key.visible=false}catch(e){}keyC.visible=skyC.visible=skyC2.visible=on;hemi.intensity=on?.06:.5;
-  for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on;if(H[h].cap)H[h].cap.castShadow=H[h].cap.receiveShadow=on}
+  for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on}
   colour();sizeRT();}
 const resize=()=>{const vb=document.getElementById('views');cv.style.top=(innerWidth<600&&vb&&!vb.hidden)?(vb.offsetTop+vb.offsetHeight+6)+'px':'0px';cv.style.height=(fig.clientHeight-parseFloat(cv.style.top))+'px';const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
@@ -470,51 +469,7 @@ function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer+':'+[
       if(phase){const ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue}
       out[n++]=a;out[n++]=b;out[n++]=c}
     mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}
-  nAcc=0;try{_wbc=null}catch(e){}
-  if(phase||hiddenL.size)setTimeout(requestCaps,0);else capsOff()}
-const CAPW=`onmessage=e=>{const {pos,idx,cut,n,id}=e.data;
- const adjN=new Uint32Array(n+1);for(let f=0;f<idx.length;f+=3){adjN[idx[f]+1]+=2;adjN[idx[f+1]+1]+=2;adjN[idx[f+2]+1]+=2}
- for(let i=0;i<n;i++)adjN[i+1]+=adjN[i];const at=adjN.slice(0,n),L=new Uint32Array(adjN[n]);const ad=(a,b)=>{L[at[a]++]=b};
- for(let f=0;f<idx.length;f+=3){const a=idx[f],b=idx[f+1],c=idx[f+2];ad(a,b);ad(a,c);ad(b,a);ad(b,c);ad(c,a);ad(c,b)}
- const used=new Uint8Array(n);for(const v of idx)used[v]=1;
- // components that touch a cut edge get a cap; closed ones don't
- const comp=new Int32Array(n).fill(-1),hasCut=[];let nc=0;const st=[];
- for(let s=0;s<n;s++){if(!used[s]||comp[s]>=0)continue;let hc=0;comp[s]=nc;st.push(s);
-  while(st.length){const u=st.pop();if(cut[u])hc=1;for(let k=adjN[u];k<adjN[u+1];k++){const w=L[k];if(comp[w]<0){comp[w]=nc;st.push(w)}}}hasCut.push(hc);nc++}
- const unk=new Uint8Array(n);for(let i=0;i<n;i++)unk[i]=used[i]&&!cut[i]&&hasCut[comp[i]]?1:0;
- const x=new Float64Array(n*3);for(let i=0;i<n*3;i++)x[i]=pos[i];
- const b=new Float64Array(n*3),deg=new Float64Array(n);
- for(let i=0;i<n;i++){if(!unk[i])continue;let d=0;for(let k=adjN[i];k<adjN[i+1];k++){const j=L[k];d++;if(!unk[j]){b[i*3]+=pos[j*3];b[i*3+1]+=pos[j*3+1];b[i*3+2]+=pos[j*3+2]}}deg[i]=d}
- const Ax=(v,o)=>{for(let i=0;i<n;i++){if(!unk[i])continue;let sx=deg[i]*v[i*3],sy=deg[i]*v[i*3+1],sz=deg[i]*v[i*3+2];
-   for(let k=adjN[i];k<adjN[i+1];k++){const j=L[k];if(unk[j]){sx-=v[j*3];sy-=v[j*3+1];sz-=v[j*3+2]}}o[i*3]=sx;o[i*3+1]=sy;o[i*3+2]=sz}};
- const r=new Float64Array(n*3),z=new Float64Array(n*3),p=new Float64Array(n*3),q=new Float64Array(n*3);
- Ax(x,q);let rz=0;for(let i=0;i<n;i++){if(!unk[i])continue;for(let c=0;c<3;c++){const k=i*3+c;r[k]=b[k]-q[k];z[k]=r[k]/deg[i];p[k]=z[k];rz+=r[k]*z[k]}}
- const r0=rz;for(let it=0;it<1500&&rz>r0*1e-10;it++){Ax(p,q);let pq=0;for(let i=0;i<n;i++){if(!unk[i])continue;for(let c=0;c<3;c++){const k=i*3+c;pq+=p[k]*q[k]}}
-   const al=rz/pq;let rz2=0;for(let i=0;i<n;i++){if(!unk[i])continue;for(let c=0;c<3;c++){const k=i*3+c;x[k]+=al*p[k];r[k]-=al*q[k];z[k]=r[k]/deg[i];rz2+=r[k]*z[k]}}
-   const be=rz2/rz;rz=rz2;for(let i=0;i<n;i++){if(!unk[i])continue;for(let c=0;c<3;c++){const k=i*3+c;p[k]=z[k]+be*p[k]}}}
- const out=new Float32Array(n*3);for(let i=0;i<n*3;i++)out[i]=x[i];
- const fi=[];for(let f=0;f<idx.length;f+=3){if(hasCut[comp[idx[f]]])fi.push(idx[f],idx[f+2],idx[f+1])}
- postMessage({id,lid:out,lidx:new Uint32Array(fi)},[out.buffer])}`;
-let capURL=null,capJob=0;
-function capsOff(){for(const h in H)if(H[h].cap)H[h].cap.visible=false}
-function requestCaps(){const job=++capJob;capsOff();if(!$('#capOn').checked)return;
-  if(!capURL)capURL=URL.createObjectURL(new Blob([CAPW],{type:'text/javascript'}));
-  for(const h in H){const G=H[h],ix=G.mesh.geometry.index.array;if(ix.length===G.idx0.length)continue;
-    const n=G.gy.length,cut=new Uint8Array(n);
-    // a vertex is on a cut if any of its original faces was removed
-    {const mk=new Map();for(let f=0;f<ix.length;f+=3)mk.set(ix[f]+','+ix[f+1]+','+ix[f+2],1);
-      for(let f=0;f<G.idx0.length;f+=3){const a=G.idx0[f],b=G.idx0[f+1],c=G.idx0[f+2];if(!mk.has(a+','+b+','+c)){cut[a]=cut[b]=cut[c]=1}}}
-    const w=new Worker(capURL);w.onmessage=e=>{w.terminate();if(e.data.id!==job)return;
-      G.lid=e.data.lid;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(e.data.lid.length),3));
-      g.setAttribute('color',G.mesh.geometry.attributes.color);g.setIndex(new THREE.BufferAttribute(e.data.lidx,1));
-      if(!G.cap){const m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xb0a8a0,roughness:.85,metalness:0,side:THREE.DoubleSide});G.cap=new THREE.Mesh(g,m);G.mesh.add(G.cap)}
-      else{G.cap.geometry.dispose();G.cap.geometry=g}
-      G.cap.castShadow=G.cap.receiveShadow=cine;G.cap.visible=true;placeCaps()};
-    w.postMessage({pos:G.base,idx:ix,cut,n,id:job})}}
-function placeCaps(){const t=$('#spread').value/100,x=$('#explode').value/100;
-  for(const h in H){const G=H[h];if(!G.cap||!G.cap.visible||!G.lid)continue;const a=G.cap.geometry.attributes.position.array,E=G._E||explodeOffsets(h,x);
-    for(let i=0;i<a.length;i++)a[i]=G.lid[i]+t*G.D[i]+E[i];G.cap.geometry.attributes.position.needsUpdate=true;G.cap.geometry.computeVertexNormals();G.cap.geometry.computeBoundingSphere()}
-  nAcc=0}
+  nAcc=0;try{_wbc=null}catch(e){}}
 const hiddenL=new Set();const CSI=GN.indexOf('Circular sulcus of insula');
 let labVer=0;
 // ---------- Sylvian spread
@@ -522,11 +477,10 @@ function applySpread(){
   const t=$('#spread').value/100,x=$('#explode').value/100;$('#sylv').textContent=Math.round(t*100)+'%';$('#expv').textContent=Math.round(x*100)+'%';
   explodeIndex(x);
   for(const h in H){const {base,D,mesh}=H[h];if(!D)continue;const pa=mesh.geometry.attributes.position,a=pa.array,E=explodeOffsets(h,x);
-    for(let i=0;i<a.length;i++)a[i]=base[i]+t*D[i]+E[i];H[h]._E=E;
+    for(let i=0;i<a.length;i++)a[i]=base[i]+t*D[i]+E[i];
     pa.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()}
-  placeCaps();nAcc=0;
+  nAcc=0;
 }
-$('#capOn').addEventListener('change',()=>{idxKey='';applySpread()});
 $('#explode').addEventListener('input',()=>{applySpread();arrange()});
 $('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
 $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
