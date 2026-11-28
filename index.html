@@ -55,7 +55,7 @@ th{font-weight:600;color:var(--mute)}
 .gy button:focus-visible{outline:2px solid var(--lh)}
 .sw{width:14px;height:14px;border-radius:4px}
 details.lobe{margin:4px 0}details.lobe summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
-#pick{position:absolute;left:12px;bottom:34px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;pointer-events:none}
+#pick{position:absolute;left:12px;bottom:34px;z-index:3;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;pointer-events:none}
 textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
 .draft{background:light-dark(#fff3d6,#3a3220);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
 @media(max-width:600px){.fig{height:78vh!important}#views button{min-height:30px;padding:3px 8px;font-size:12px}#labTog{margin-left:0!important}#hint{display:none}}
@@ -92,6 +92,8 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <div class="mesh" style="grid-template-columns:auto auto minmax(0,1fr)"><input type="checkbox" id="wmOn" checked aria-label="Colour cut white matter"><input type="color" id="col-wm" value="#e9b9a3" aria-label="Cut white matter colour"><span>Cut white matter (callosum, commissures, brainstem)</span></div>
       <div class="lab"><span>Pull hemispheres apart</span><span id="gapv">0 mm</span></div>
       <input type="range" id="gap" min="0" max="80" value="0" aria-label="Hemisphere separation">
+      <div class="lab"><span>Explode: lobes, then gyri</span><span id="expv">0%</span></div>
+      <input type="range" id="explode" min="0" max="100" value="0" aria-label="Explode lobes then gyri">
     </section>
     <section>
       <h3>Sylvian fissure</h3>
@@ -102,6 +104,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
     <section>
       <h3>Gyri</h3>
       <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places. Use Edit to correct them.</div>
+      <div class="row"><input type="checkbox" id="hoverOn" checked><label for="hoverOn">Live label under the mouse</label></div>
       <div class="seg"><button id="gyClear">Clear selection</button></div>
       <div id="gylist"></div>
       <div class="seg" style="margin-top:10px"><button id="editBtn" aria-pressed="false">Edit labels</button></div>
@@ -127,6 +130,10 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
     </section>
     <section>
       <h3>Rendering</h3>
+      <div class="row"><label for="bgCol">Background</label><input type="color" id="bgCol" value="#e9e6e1" aria-label="Background colour"><button id="bgReset" style="min-height:30px;padding:3px 9px;font-size:13px">Default</button></div>
+      <div class="row"><input type="checkbox" id="orbOn"><label for="orbOn">Orbiting light (visible)</label></div>
+      <div id="orbCtl" hidden><div class="lab"><span>Orbit speed</span></div><input type="range" id="orbSpd" min="0" max="100" value="35" aria-label="Orbit speed">
+      <div class="lab"><span>Orbit height</span></div><input type="range" id="orbEl" min="-60" max="80" value="30" aria-label="Orbit height"></div>
       <div class="seg" id="mode">
         <button data-r="std" aria-pressed="true">Standard</button><button data-r="cine" aria-pressed="false">Cinematic</button>
       </div>
@@ -155,7 +162,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
         <input type="range" id="ves" min="0" max="100" value="17" aria-label="Vessel amount">
         <div class="lab"><span>Surface texture</span></div>
         <input type="range" id="tex" min="0" max="100" value="50" aria-label="Texture amount">
-        <p class="note">Procedural, for looks: the vessel pattern is generated, not traced from your scan.</p>
+        <p class="note">Procedural, for looks: the vessel pattern is generated, not traced from the scan. Turning this on also gives the cut white matter a fibre texture: transected fibres in the corpus callosum, mostly craniocaudal tracts in the brainstem.</p>
       </div>
     </section>
     <section>
@@ -236,19 +243,31 @@ float vesS(vec3 p){vec3 q=p*.33;q+=.28*vec3(snoise(q*1.2+5.),snoise(q*1.2+17.),s
 float vesC(vec3 p){vec3 q=p*.75;q+=.25*vec3(snoise(q+2.),snoise(q+9.),snoise(q+15.));
  float keep=smoothstep(-.1,.5,snoise(p*.3+19.));return (1.-smoothstep(0.,.05,vedge(q)))*keep*.5;}
 float mott(vec3 p){return .55*snoise(p*.35)+.3*snoise(p*.9)+.15*snoise(p*2.3);}
+float vf1(vec3 x){vec3 i=floor(x),f=fract(x);float d1=8.;
+for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++)for(int c=-1;c<=1;c++){vec3 g=vec3(float(a),float(b),float(c));vec3 r=g+hash3(i+g)-f;d1=min(d1,dot(r,r));}return sqrt(d1);}
+float wmh(vec3 p,float c){
+ float dots=1.-smoothstep(.18,.42,vf1(p*2.4));
+ if(c<1.5)return .55*dots+.12*snoise(p*vec3(.4,1.2,1.2));
+ if(c<2.5){float st=pow(.5+.5*snoise(vec3(p.x*2.6,p.y*2.6,p.z*.16)),2.5);float st2=pow(.5+.5*snoise(vec3(p.x*5.,p.y*5.,p.z*.3)+7.),3.);
+   float mixT=smoothstep(-.15,.35,snoise(p*.12+3.));return mix(.6*st+.3*st2,.55*dots,mixT*.55);}
+ return .25*(.5+.5*snoise(p*.8))+.1*snoise(p*2.5);}
 float hgt(vec3 p){return uTex*(.06*snoise(p*1.6)+.03*snoise(p*4.))+uVes*(.16*vesL(p)+.06*vesS(p)+.02*vesC(p));}`;
 function detailShader(sh){
   Object.assign(sh.uniforms,DU);
-  sh.vertexShader='varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
-  sh.fragmentShader='uniform float uDet,uVes,uTex;uniform mat3 normalMatrix;varying vec3 vOP;\n'+NOISE+'\n'+sh.fragmentShader
+  sh.vertexShader='attribute float aWM;varying float vWM;varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vWM=aWM;');
+  sh.fragmentShader='uniform float uDet,uVes,uTex;uniform mat3 normalMatrix;varying vec3 vOP;varying float vWM;\n'+NOISE+'\n'+sh.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
-   if(uDet>.5){vec3 bc=diffuseColor.rgb;
+   float wc=floor(vWM+.5);
+   if(uDet>.5&&wc>.5){float w=wmh(vOP,wc);diffuseColor.rgb*=(wc>2.5?.88:.93)+.16*w;}
+   else if(uDet>.5){vec3 bc=diffuseColor.rgb;
      diffuseColor.rgb*=1.+uTex*.16*mott(vOP);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.06,.08)*(.6+.4*bc.r),uVes*.35*vesC(vOP));
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.035,.06)*(.6+.4*bc.r),uVes*.55*vesS(vOP));
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.02,.05),uVes*.9*vesL(vOP));}`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-   if(uDet>.5){float e=.12;float h0=hgt(vOP);vec3 g=vec3(hgt(vOP+vec3(e,0,0))-h0,hgt(vOP+vec3(0,e,0))-h0,hgt(vOP+vec3(0,0,e))-h0)/e;
+   if(uDet>.5&&floor(vWM+.5)>.5){float c=floor(vWM+.5);float e=.08;float h0=.09*wmh(vOP,c);vec3 g=vec3(.09*wmh(vOP+vec3(e,0,0),c)-h0,.09*wmh(vOP+vec3(0,e,0),c)-h0,.09*wmh(vOP+vec3(0,0,e),c)-h0)/e;
+     vec3 gv=normalize(normalMatrix*g+1e-6);float gl=length(g);normal=normalize(normal-(gv-dot(gv,normal)*normal)*gl*1.6);}
+   else if(uDet>.5){float e=.12;float h0=hgt(vOP);vec3 g=vec3(hgt(vOP+vec3(e,0,0))-h0,hgt(vOP+vec3(0,e,0))-h0,hgt(vOP+vec3(0,0,e))-h0)/e;
      vec3 gv=normalize(normalMatrix*g+1e-6);float gl=length(g);normal=normalize(normal-(gv-dot(gv,normal)*normal)*gl*2.2);}`);
 }
 function setDetail(){const on=$('#detail').checked;$('#detailCtl').hidden=!on;DU.uDet.value=on?1:0;DU.uVes.value=$('#ves').value/250;DU.uTex.value=$('#tex').value/250;
@@ -262,6 +281,7 @@ function cineSample(){
   const az=$('#az').value*Math.PI/180,el=$('#el').value*Math.PI/180;
   let d=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
   if($('#follow').checked)d.applyQuaternion(camera.quaternion);else d.set(Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el));
+  try{if(orbOn)d.copy(orbDir)}catch(e){}
   // sample a point on a disc-shaped area light (Monte Carlo soft shadows)
   const rad=$('#soft').value/100*.45;tmpA.set(1,0,0);if(Math.abs(d.x)>.9)tmpA.set(0,1,0);tmpA.cross(d).normalize();tmpB.copy(d).cross(tmpA);
   const r=Math.sqrt(Math.random())*rad,th=Math.random()*Math.PI*2;
@@ -281,13 +301,13 @@ function cineSample(){
   renderer.setRenderTarget(rtB);renderer.render(qScene,qCam);[rtA,rtB]=[rtB,rtA];
   nAcc++;
 }
-function setCine(on){cine=on;$('#cineCtl').hidden=!on;
-  key.visible=rim.visible=!on;keyC.visible=skyC.visible=skyC2.visible=on;hemi.intensity=on?.06:.5;
+function setCine(on){cine=on;$('#cineCtl').hidden=!on;try{orbLight.visible=orbOn&&!on}catch(e){}
+  key.visible=rim.visible=!on;try{if(orbOn&&!on)key.visible=false}catch(e){}keyC.visible=skyC.visible=skyC2.visible=on;hemi.intensity=on?.06:.5;
   for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on}
   colour();sizeRT();}
 const resize=()=>{const vb=document.getElementById('views');cv.style.top=(innerWidth<600&&vb&&!vb.hidden)?(vb.offsetTop+vb.offsetHeight+6)+'px':'0px';cv.style.height=(fig.clientHeight-parseFloat(cv.style.top))+'px';const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
-(function loop(){requestAnimationFrame(loop);if(spin){root.rotation.z+=.004;nAcc=0}controls.update();
+(function loop(){requestAnimationFrame(loop);try{orbFrame()}catch(e){}if(spin){root.rotation.z+=.004;nAcc=0}controls.update();
   if(!cine){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   if(nAcc<MAXS){cineSample();cineSample();$('#samples').textContent='Samples: '+nAcc+(nAcc>=MAXS?' (done)':'')}
   renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();quad.material=showM;showM.uniforms.tAcc.value=rtA.texture;showM.uniforms.expo.value=$('#expo').value/100;renderer.render(qScene,qCam);
@@ -336,6 +356,7 @@ async function load(){
     const g=H[h].mesh.geometry;
     Object.assign(H[h],{patch,D,draft,clean:draft.slice(),painted,gy:draft.slice(),base:g.attributes.position.array.slice(),idx0:g.index.array.slice()});
   }
+  for(const h of ['lh','rh']){const g=H[h].mesh.geometry;g.setAttribute('aWM',new THREE.BufferAttribute(new Float32Array(H[h].m.nv),1));computeWM(h)}
   loadEdits();buildList();
   const c=new THREE.Box3().union(H.lh.mesh.geometry.boundingBox).union(H.rh.mesh.geometry.boundingBox).getCenter(new THREE.Vector3());
   inner.position.copy(c).negate();
@@ -369,9 +390,9 @@ function colour(){
 function opacity(h){const mt=H[h].mesh.material,o=$('#op-'+h).value/100;mt.opacity=o;mt.transparent=o<1;mt.depthWrite=o>=1;mt.needsUpdate=true;nAcc=0}
 
 function arrange(){
-  const g=+$('#gap').value;$('#gapv').textContent=g+' mm';
-  if(H.lh){H.lh.mesh.position.x=-g/2;H.rh.mesh.position.x=g/2;H.lh.mesh.visible=$('#vis-lh').checked;H.rh.mesh.visible=$('#vis-rh').checked}
-  root.updateMatrixWorld(true);updateClip();nAcc=0;
+  const g=+$('#gap').value;$('#gapv').textContent=g+' mm';const ge=g+(+($('#explode')||{value:0}).value)*0.7;
+  if(H.lh){H.lh.mesh.position.x=-ge/2;H.rh.mesh.position.x=ge/2;H.lh.mesh.visible=$('#vis-lh').checked;H.rh.mesh.visible=$('#vis-rh').checked}
+  root.updateMatrixWorld(true);updateClip();nAcc=0;try{_wbc=null}catch(e){}
 }
 const box=new THREE.Box3();
 function worldBox(){box.makeEmpty();for(const h in H)if(H[h].mesh.visible)box.expandByObject(H[h].mesh);return box}
@@ -396,18 +417,75 @@ function meas(){
   $('#meas tbody').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
 }
 
+// ---------- background
+const BG0=getComputedStyle(fig).backgroundImage;
+function setBg(){fig.style.background=$('#bgCol').value}
+$('#bgCol').addEventListener('input',setBg);
+$('#bgReset').addEventListener('click',()=>{fig.style.background='';$('#bgCol').value='#e9e6e1'});
+// ---------- orbiting light
+let orbOn=false,orbAng=0.6;const orbDir=new THREE.Vector3(1,0,0),orbCtr=new THREE.Vector3();let orbR=100;
+const orbLight=new THREE.DirectionalLight(0xffffff,.95);orbLight.visible=false;const orbTgt=new THREE.Object3D();scene.add(orbTgt);orbLight.target=orbTgt;scene.add(orbLight);
+const orbBulb=new THREE.Group();
+orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xfff6dc})));
+orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(1.9,24,16),new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:.28,depthWrite:false})));
+orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:.1,depthWrite:false})));
+orbBulb.children.forEach(m=>{m.castShadow=false;m.receiveShadow=false});orbBulb.visible=false;scene.add(orbBulb);
+function orbFrame(){if(!orbOn)return;const b=worldBoxCached();orbCtr.copy(b.c);orbR=b.r;
+  orbAng+=(+$('#orbSpd').value)/100*0.03;const el=(+$('#orbEl').value)*Math.PI/180;
+  orbDir.set(Math.cos(orbAng)*Math.cos(el),Math.sin(orbAng)*Math.cos(el),Math.sin(el));
+  orbBulb.position.copy(orbCtr).addScaledVector(orbDir,orbR*1.25);orbBulb.scale.setScalar(orbR*.035);
+  orbLight.position.copy(orbCtr).addScaledVector(orbDir,orbR*2);orbTgt.position.copy(orbCtr);
+  if(+$('#orbSpd').value>0)nAcc=0}
+let _wbc=null;function worldBoxCached(){if(!_wbc){const b=worldBox();_wbc={c:b.getCenter(new THREE.Vector3()),r:b.getSize(new THREE.Vector3()).length()/2}}return _wbc}
+function setOrb(){orbOn=$('#orbOn').checked;$('#orbCtl').hidden=!orbOn;_wbc=null;orbBulb.visible=orbOn;orbLight.visible=orbOn&&!cine;key.visible=!cine&&!orbOn;nAcc=0;orbFrame()}
+$('#orbOn').addEventListener('change',setOrb);
+// ---------- white-matter cut classes: 1 callosum (transected), 2 brainstem, 3 diencephalon/septum
+function computeWM(h){const G=H[h],b=G.base,n=G.gy.length,a=G.mesh.geometry.attributes.aWM,w=a.array;w.fill(0);
+  const CI=GN.indexOf('Cingulate gyrus'),IS=GN.indexOf('Isthmus of cingulate'),cell=9,map=new Map(),key=(x,y,z)=>x+','+y+','+z;
+  for(let i=0;i<n;i++){const g=G.gy[i];if(g!==CI&&g!==IS)continue;const k=key(Math.floor(b[i*3]/cell),Math.floor(b[i*3+1]/cell),Math.floor(b[i*3+2]/cell));let l=map.get(k);if(!l)map.set(k,l=[]);l.push(i)}
+  for(let i=0;i<n;i++){if(G.gy[i]!==MW)continue;const x=b[i*3],y=b[i*3+1],z=b[i*3+2];
+    if(z<20&&y>-28&&y<8){w[i]=2;continue}
+    let near=false;if(z>22){const cx=Math.floor(x/cell),cy=Math.floor(y/cell),cz=Math.floor(z/cell);
+      outer:for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const l=map.get(key(cx+dx,cy+dy,cz+dz));if(!l)continue;
+        for(const j of l){const d=(b[j*3]-x)**2+(b[j*3+1]-y)**2+(b[j*3+2]-z)**2;if(d<81){near=true;break outer}}}}
+    w[i]=near?1:3}
+  a.needsUpdate=true}
+// ---------- explode: lobes first, then gyri
+const LOBE_OF=GL.map(l=>LOBES.indexOf(l));let idxKey='';
+function explodeOffsets(h,x){const G=H[h],b=G.base,gy=G.gy,n=gy.length,off=new Float32Array(n*3);if(x<=0)return off;
+  const a=Math.min(x,.5)*2,bb=Math.max(0,x-.5)*2,NL=LOBES.length,NG=GN.length;
+  const cl=new Float64Array(NL*4),cg=new Float64Array(NG*4),ch=[0,0,0];
+  for(let i=0;i<n;i++){const g=gy[i],l=LOBE_OF[g];for(let k=0;k<3;k++){cl[l*4+k]+=b[i*3+k];cg[g*4+k]+=b[i*3+k];ch[k]+=b[i*3+k]}cl[l*4+3]++;cg[g*4+3]++}
+  for(let k=0;k<3;k++)ch[k]/=n;
+  const dir=(c,o,cnt)=>{let v=[c[0]/cnt-o[0],c[1]/cnt-o[1],c[2]/cnt-o[2]];const L=Math.hypot(...v)||1;return v.map(q=>q/L)};
+  const LD=[],GD=[];
+  for(let l=0;l<NL;l++){const c=cl[l*4+3];LD[l]=c?dir([cl[l*4],cl[l*4+1],cl[l*4+2]],ch,c):[0,0,0];
+    if(LOBES[l]==='Limbic'||LOBES[l]==='Insula'){const sx=h==='lh'?-1:1;if(LD[l][0]*sx<.2){LD[l][0]+=sx*.6;const L=Math.hypot(...LD[l]);LD[l]=LD[l].map(q=>q/L)}}}
+  for(let g=0;g<NG;g++){const c=cg[g*4+3],l=LOBE_OF[g];GD[g]=c&&cl[l*4+3]?dir([cg[g*4],cg[g*4+1],cg[g*4+2]],[cl[l*4]/cl[l*4+3],cl[l*4+1]/cl[l*4+3],cl[l*4+2]/cl[l*4+3]],c):[0,0,0]}
+  for(let i=0;i<n;i++){const g=gy[i];if(g===MW)continue;const l=LOBE_OF[g],ld=LD[l],gd=GD[g];
+    for(let k=0;k<3;k++)off[i*3+k]=a*26*ld[k]+bb*16*gd[k]}
+  return off}
+function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer;if(k===idxKey)return;idxKey=k;
+  for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
+    if(!phase){mesh.geometry.setIndex(new THREE.BufferAttribute(idx0,1));continue}
+    const grp=phase===1?(i=>LOBE_OF[gy[i]]):(i=>gy[i]);const out=new Uint32Array(idx0.length);let n=0;
+    for(let f=0;f<idx0.length;f+=3){const a=idx0[f],b=idx0[f+1],c=idx0[f+2],ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue;out[n++]=a;out[n++]=b;out[n++]=c}
+    mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}}
+let labVer=0;
 // ---------- Sylvian spread
 function applySpread(){
-  const t=$('#spread').value/100;$('#sylv').textContent=Math.round(t*100)+'%';
-  for(const h in H){const {base,D,mesh}=H[h];if(!D)continue;const pa=mesh.geometry.attributes.position,a=pa.array;
-    for(let i=0;i<a.length;i++)a[i]=base[i]+t*D[i];
+  const t=$('#spread').value/100,x=$('#explode').value/100;$('#sylv').textContent=Math.round(t*100)+'%';$('#expv').textContent=Math.round(x*100)+'%';
+  explodeIndex(x);
+  for(const h in H){const {base,D,mesh}=H[h];if(!D)continue;const pa=mesh.geometry.attributes.position,a=pa.array,E=explodeOffsets(h,x);
+    for(let i=0;i<a.length;i++)a[i]=base[i]+t*D[i]+E[i];
     pa.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()}
   nAcc=0;
 }
+$('#explode').addEventListener('input',()=>{applySpread();arrange()});
 $('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
 $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
 // ---------- hide / show gyri
-function rebuildIndex(){
+function rebuildIndex(){labVer++;idxKey='';const ex=+$('#explode').value/100;if(ex>0){applySpread();return}
   for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
     if(!hiddenG.size){mesh.geometry.setIndex(new THREE.BufferAttribute(idx0,1));continue}
     const out=new Uint32Array(idx0.length);let n=0;
@@ -429,7 +507,7 @@ $('#gyClear').addEventListener('click',()=>{selG=-1;buildList();colour()});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function pick(ev){const r=cv.getBoundingClientRect();ndc.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   const ms=Object.keys(H).filter(h=>H[h].mesh.visible).map(h=>H[h].mesh);const hit=ray.intersectObjects(ms,false)[0];if(!hit)return null;
-  const h=Object.keys(H).find(k=>H[k].mesh===hit.object),f=hit.face,lp=hit.object.worldToLocal(hit.point.clone()),pa=H[h].mesh.geometry.attributes.position.array;
+  const h=Object.keys(H).find(k=>H[k].mesh===hit.object);if(!h)return null;const f=hit.face,lp=hit.object.worldToLocal(hit.point.clone()),pa=H[h].mesh.geometry.attributes.position.array;
   let best=f.a,bd=1e9;for(const v of [f.a,f.b,f.c]){const d=(pa[v*3]-lp.x)**2+(pa[v*3+1]-lp.y)**2+(pa[v*3+2]-lp.z)**2;if(d<bd){bd=d;best=v}}
   return{h,v:best,lp}}
 let down=null,editing=false,tool='push',painting=false,stroke=null;
@@ -459,14 +537,23 @@ function paintAt(ev){const p=pick(ev);if(!p||selG<0)return;const {h,v,lp}=p,G=H[
   if(!idx.length)return;
   if(!stroke){stroke={h,idx:[],prev:[]};undoStack.push(stroke)}
   for(let k=0;k<idx.length;k++){const i=idx[k];stroke.idx.push(i);stroke.prev.push(G.gy[i]);G.gy[i]=vals[k]}
-  colour();if(hiddenG.size)rebuildIndex();
+  colour();if(+$('#explode').value>0)rebuildIndex();
 }
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(editing&&e.button===0){painting=true;stroke=null;paintAt(e)}});
+let lastHover=0,hoverTimer=null;
+function gyName(p){const n=GN[H[p.h].gy[p.v]];return (p.h==='lh'?'Left ':'Right ')+(/^[A-Z][a-z]/.test(n)?n.charAt(0).toLowerCase()+n.slice(1):n)}
+function showTagAt(e,text){const tag=$('#pick'),r=fig.getBoundingClientRect();tag.hidden=false;tag.textContent=text;
+  let x=e.clientX-r.left+14,y=e.clientY-r.top+14;tag.style.bottom='auto';tag.style.left=Math.min(x,r.width-tag.offsetWidth-6)+'px';tag.style.top=Math.min(y,r.height-tag.offsetHeight-6)+'px'}
+cv.addEventListener('pointermove',e=>{if(!$('#hoverOn').checked||e.buttons||e.pointerType==='touch')return;const t=performance.now();
+  clearTimeout(hoverTimer);const run=()=>{lastHover=performance.now();const p=pick(e);if(!p){$('#pick').hidden=true;return}showTagAt(e,gyName(p))};
+  if(t-lastHover>70)run();else hoverTimer=setTimeout(run,75)});
+cv.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);if($('#hoverOn').checked)$('#pick').hidden=true});
+$('#hoverOn').addEventListener('change',()=>{if(!$('#hoverOn').checked)$('#pick').hidden=true});
 let lastPaint=0;cv.addEventListener('pointermove',e=>{if(painting&&tool!=='fill'){const t=performance.now();if(t-lastPaint>45){lastPaint=t;paintAt(e)}}});
 addEventListener('pointerup',e=>{if(painting){painting=false;if(stroke){saveEdits();stroke=null}return}
   if(!down||e.target!==cv)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>4||e.button!==0)return;
   const p=pick(e);const tag=$('#pick');if(!p){tag.hidden=true;return}
-  tag.hidden=false;tag.textContent=(p.h==='lh'?'Left ':'Right ')+(n=>/^[A-Z][a-z]/.test(n)?n.charAt(0).toLowerCase()+n.slice(1):n)(GN[H[p.h].gy[p.v]])});
+  showTagAt(e,gyName(p))});
 function setEdit(on){editing=on;$('#editCtl').hidden=!on;$('#editBtn').setAttribute('aria-pressed',on);
   controls.mouseButtons=on?{LEFT:-1,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE}:{LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
   if(on&&!labelsOn)setLabels(true)
@@ -492,7 +579,7 @@ seg('#shade','s',v=>{if(v==='gyri'){setLabels(!labelsOn);return}shade=v;colour()
 $('#labTog').addEventListener('click',e=>{e.stopPropagation();setLabels(!labelsOn)});
 $('#labTog2').addEventListener('click',()=>setLabels(!labelsOn));
 addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='l'||e.key==='L'){$('#labTog').click()}});
-seg('#lset','l',v=>{for(const h in H){const G=H[h],src=v==='painted'&&G.painted?G.painted:G.clean;G.draft=src.slice();G.gy.set(src)}undoStack.length=0;colour();rebuildIndex();if(editing)$('#edTxt').value=exportEdits()});
+seg('#lset','l',v=>{for(const h in H){const G=H[h],src=v==='painted'&&G.painted?G.painted:G.clean;G.draft=src.slice();G.gy.set(src);computeWM(h)}undoStack.length=0;colour();rebuildIndex();if(editing)$('#edTxt').value=exportEdits()});
 seg('#tool','t',v=>{tool=v;$('#toolHelp').textContent={push:'Push: drag from inside the selected gyrus across its border; the border moves outward under the brush, taking over the neighbour.',pull:'Pull back: drag over the selected gyrus near its border; the neighbouring gyri reclaim it from the edge inward.',brush:'Paint: everything under the brush becomes the selected gyrus.',fill:'Fill patch: click once to give a whole auto-segmented patch to the selected gyrus.'}[v]});
 seg('#mode','r',v=>setCine(v==='cine'));
 ['detail','ves','tex'].forEach(id=>$('#'+id).addEventListener('input',setDetail));
