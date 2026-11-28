@@ -103,22 +103,12 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
     </section>
     <section>
       <h3>Gyri</h3>
-      <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places. Use Edit to correct them.</div>
+      <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places.</div>
       <div class="row"><input type="checkbox" id="hoverOn" checked><label for="hoverOn">Live label under the mouse</label></div>
       <div class="seg"><button id="gyClear">Clear selection</button><button id="showAllL" hidden>Show all lobes</button></div>
       <div id="gylist"></div>
-      <div class="seg" style="margin-top:10px"><button id="editBtn" aria-pressed="false">Edit labels</button></div>
-      <div id="editCtl" hidden>
-        <p class="note">Pick a gyrus in the list, then click or drag on the brain. In edit mode, right-drag rotates and scroll zooms.</p>
-        <div class="seg" id="tool"><button data-t="push" aria-pressed="true">Push</button><button data-t="pull" aria-pressed="false">Pull back</button><button data-t="brush" aria-pressed="false">Paint</button><button data-t="fill" aria-pressed="false">Fill patch</button></div>
-        <p class="note" id="toolHelp">Push: drag from inside the selected gyrus across its border; the border moves outward under the brush, taking over the neighbour.</p>
-        <div class="row"><input type="checkbox" id="stopSulc" checked><label for="stopSulc">Stop at sulcal fundi</label></div>
-        <div class="lab"><span>Brush radius</span><span id="brv">4 mm</span></div>
-        <input type="range" id="brush" min="1" max="15" value="4" aria-label="Brush radius">
-        <div class="seg"><button id="undo">Undo</button><button id="resetGy">Reset to draft</button></div>
-        <div class="seg" style="margin-top:8px"><button id="copyEd">Copy corrections</button><button id="applyEd">Apply pasted</button></div>
-        <textarea id="edTxt" placeholder="Corrections appear here; paste some in and press Apply pasted" aria-label="Corrections"></textarea>
-      </div>
+      
+      
     </section>
     <section>
       <h3>Surface shading</h3>
@@ -181,7 +171,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 if(!window.THREE||!THREE.OrbitControls){document.getElementById('busy').textContent='Could not load the 3D library (three.js) from the CDN. Try reloading.'}else{
-const $=s=>document.querySelector(s);
+const _NULL=new Proxy(function(){},{get:(t,k)=>k==='addEventListener'?()=>{}:(k==='value'?'':(k==='checked'?false:_NULL)),set:()=>true,apply:()=>_NULL});const $=s=>document.querySelector(s)||_NULL;
 const H={};let shade='depth',clipMode='off',spin=false;
 
 const fig=$('#fig'),cv=$('#cv');
@@ -560,7 +550,7 @@ addEventListener('pointerup',e=>{if(painting){painting=false;if(stroke){saveEdit
   if(!down||e.target!==cv)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>4||e.button!==0)return;
   const p=pick(e);const tag=$('#pick');if(!p){tag.hidden=true;return}
   showTagAt(e,gyName(p))});
-function setEdit(on){editing=on;$('#editCtl').hidden=!on;$('#editBtn').setAttribute('aria-pressed',on);
+function setEdit(on){return;editing=on;$('#editCtl').hidden=!on;$('#editBtn').setAttribute('aria-pressed',on);
   controls.mouseButtons=on?{LEFT:-1,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE}:{LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
   if(on&&!labelsOn)setLabels(true)
   if(on)$('#edTxt').value=exportEdits()}
@@ -573,8 +563,8 @@ function exportEdits(){const o={v:1,gyri:GN};for(const h of ['lh','rh']){const G
   while(i<n){if(G.gy[i]===G.draft[i]){i++;continue}let j=i;while(j<n&&G.gy[j]!==G.draft[j]&&G.gy[j]===G.gy[i])j++;runs.push([i,j-i,G.gy[i]]);i=j}o[h]=runs}
   return JSON.stringify(o)}
 function importEdits(txt){const o=JSON.parse(txt);for(const h of ['lh','rh']){const G=H[h];G.gy.set(G.draft);for(const [s,l,g] of (o[h]||[])){if(g>=0&&g<GN.length)G.gy.fill(g,s,Math.min(s+l,G.gy.length))}}}
-function saveEdits(){const t=exportEdits();$('#edTxt').value=t;try{localStorage.setItem(KEY,t)}catch(e){}}
-function loadEdits(){try{const t=localStorage.getItem(KEY);if(t)importEdits(t)}catch(e){}}
+function saveEdits(){return;const t=exportEdits();$('#edTxt').value=t;try{localStorage.setItem(KEY,t)}catch(e){}}
+function loadEdits(){return;try{const t=localStorage.getItem(KEY);if(t)importEdits(t)}catch(e){}}
 $('#copyEd').addEventListener('click',async()=>{const t=exportEdits();$('#edTxt').value=t;try{await navigator.clipboard.writeText(t);$('#copyEd').textContent='Copied'}catch(e){$('#edTxt').select();$('#copyEd').textContent='Select and copy the text below'}setTimeout(()=>$('#copyEd').textContent='Copy corrections',2000)});
 $('#applyEd').addEventListener('click',()=>{try{importEdits($('#edTxt').value);saveEdits();colour();rebuildIndex()}catch(e){$('#edTxt').value='Could not read that: '+e.message}});
 const seg=(sel,attr,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
