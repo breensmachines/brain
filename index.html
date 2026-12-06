@@ -20,18 +20,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:18px max(3vw,16px) 12px}
 h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 header p{margin:0;color:var(--mute);font-size:14px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:0 max(3vw,16px) 20px;height:calc(100vh - 80px);min-height:560px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--side,min(330px,40vw));gap:4px;padding:0 max(3vw,16px) 20px;height:calc(100vh - 80px);min-height:560px}
 .fig{position:relative;background:radial-gradient(ellipse at 50% 35%,light-dark(#f4f2ee,#2a2d31),var(--tray) 70%);border-radius:14px;overflow:hidden;min-height:340px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #busy{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:var(--mute);font-size:15px}
 #views{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
 #hint{position:absolute;left:12px;bottom:10px;color:var(--mute);font-size:13px}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-y:auto;padding:4px 16px 16px}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;max-width:min(460px,calc(100% - 24px));background:var(--ink);color:var(--panel);border-radius:9px;padding:8px 14px;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
+details.sub{margin:8px 0 2px;border:1px solid var(--line);border-radius:9px;padding:0 10px}details.sub>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--mute);min-height:34px}
+details.sub>summary::-webkit-details-marker{display:none}details.sub>summary::after{content:'▸';font-size:11px;transition:transform .15s}details.sub[open]>summary::after{transform:rotate(90deg)}details.sub[open]{padding-bottom:8px}
 section{border-bottom:1px solid var(--line);padding:12px 0}
+.shead{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;color:var(--mute);font-weight:600;font-size:13px}
+.shead:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}.shead .chev{transition:transform .15s;font-size:11px}
+section.closed>.sbody{display:none}section.closed h3{margin:0}section.closed .chev{transform:rotate(-90deg)}
+
 section:last-child{border:0}
 h3{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:600}
 button,select{font:600 14px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:6px 11px;cursor:pointer}
-#views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:34px;padding:4px 10px;font-size:13px}
+#views button{background:color-mix(in srgb,var(--panel) 88%,transparent);min-height:34px;padding:4px 10px;font-size:13px}#views button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 button:hover{border-color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--lh);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
@@ -41,6 +48,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:
 input[type=range]{width:100%;accent-color:var(--ink);min-height:28px}
 input[type=color]{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.hemis{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;margin:2px 0 4px}.hemis label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}.hemis input[type=color]{width:18px;height:18px;border-radius:4px}.hemis input[type=checkbox]{width:15px;height:15px;margin:0}
+.opac{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;font-size:12.5px;color:var(--mute);margin-bottom:4px}.opac input{min-height:20px}
 .mesh{display:grid;grid-template-columns:auto auto minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -58,8 +67,16 @@ details.lobe{margin:4px 0}details.lobe summary{cursor:pointer;font-weight:600;fo
 #pick{position:absolute;left:12px;bottom:34px;z-index:3;white-space:nowrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600;pointer-events:none}
 textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
 .draft{background:light-dark(#fff3d6,#3a3220);border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}
+#mpr{position:absolute;left:0;right:0;bottom:0;top:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;pointer-events:none;z-index:2}
+#mpr .pane{position:relative;background:#000;border-radius:8px;overflow:hidden;pointer-events:auto;box-shadow:inset 0 2px 0 var(--pc)}
+#mpr .pane canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mpr .ph{position:relative}#mprInfo:empty{display:none}
+#mprInfo{position:absolute;left:8px;bottom:6px;max-width:calc(100% - 16px);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:7px;padding:2px 8px;color:var(--ink);font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mpr:is([data-max=ax],[data-max=cor],[data-max=sag])>*{display:none}
+#mpr[data-max=ax]>[data-k=ax],#mpr[data-max=cor]>[data-k=cor],#mpr[data-max=sag]>[data-k=sag]{display:block;grid-area:1/1/3/3}#mpr[data-max=v3d]>*{display:none}
 @media(max-width:600px){.fig{height:78vh!important}#views button{min-height:30px;padding:3px 8px;font-size:12px}#labTog{margin-left:0!important}#hint{display:none}}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.fig{height:62vh}aside{overflow:visible}}
+#split{cursor:col-resize;border-radius:5px;position:relative;touch-action:none}#split::after{content:'';position:absolute;left:3px;right:3px;top:calc(50% - 22px);height:44px;border-radius:3px;background:var(--line)}#split:hover::after,#split:focus-visible::after,#split.drag::after{background:var(--mute)}
+@media(max-width:600px){main{grid-template-columns:minmax(0,1fr);height:auto}#split{display:none}.fig{position:sticky;top:0;z-index:5;height:55vh!important}aside{overflow:visible}}
 </style>
 </head>
 <body>
@@ -74,13 +91,17 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <button data-v="L">Left</button><button data-v="R">Right</button><button data-v="A">Front</button><button data-v="P">Back</button><button data-v="S">Top</button><button data-v="I">Bottom</button>
       <button data-v="ML">Left medial</button><button data-v="MR">Right medial</button>
       <button id="spin" aria-pressed="false">Spin</button>
-      <label id="sylQuick" style="display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:180px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600">Sylvian spread<input type="range" id="spreadQ" min="0" max="100" value="0" aria-label="Sylvian spread" style="flex:1;min-height:32px"></label>
-      <button id="labTog" aria-pressed="false" style="margin-left:auto;font-weight:800">Colour labels</button>
+      <label id="sylQuick" style="display:flex;align-items:center;gap:8px;flex:1 1 120px;min-width:110px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600">Sylvian spread<input type="range" id="spreadQ" min="0" max="100" value="0" aria-label="Sylvian spread" style="flex:1;min-height:32px"></label>
+      <label id="expQuick" style="display:flex;align-items:center;gap:8px;flex:1 1 120px;min-width:110px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600">Explode<input type="range" id="explodeQ" min="0" max="100" value="0" aria-label="Explode lobes then gyri" style="flex:1;min-height:32px"></label>
+      <button id="mprTog" aria-pressed="false" style="margin-left:auto;font-weight:800">MRI</button><button id="labTog" aria-pressed="false" style="font-weight:800">Colour labels</button>
     </div>
-    <div id="hint" hidden>Keys 1–6 jump to views · L toggles colour labels · click the brain to name a gyrus</div>
+    <div id="hint" hidden>Keys 1–6 jump to views · L colour labels · M MRI · G grab mode · X crosshairs · I invert · click the brain to name a gyrus</div>
     <div id="pick" hidden></div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="mpr" hidden data-max=""><div class="ph"><div id="mprInfo"></div></div><div class="pane" data-k="ax"><canvas></canvas></div><div class="pane" data-k="cor"><canvas></canvas></div><div class="pane" data-k="sag"><canvas></canvas></div></div>
     <div id="busy">Loading hemispheres…</div>
   </div>
+  <div id="split" role="separator" aria-orientation="vertical" aria-label="Resize the panel" tabindex="0" title="Drag to resize · double-click to reset"></div>
   <aside>
     <section>
       <button id="labTog2" aria-pressed="false" style="width:100%;font-size:16px;font-weight:800;min-height:44px">Colour labels (L)</button>
@@ -88,9 +109,12 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
     </section>
     <section>
       <h3>Hemispheres</h3>
-      <div class="mesh"><input type="checkbox" id="vis-lh" checked aria-label="Show left hemisphere"><input type="color" id="col-lh" value="#e07a5f" aria-label="Left colour"><span>Left</span><input type="range" id="op-lh" min="10" max="100" value="100" aria-label="Left opacity"></div>
-      <div class="mesh"><input type="checkbox" id="vis-rh" checked aria-label="Show right hemisphere"><input type="color" id="col-rh" value="#e07a5f" aria-label="Right colour"><span>Right</span><input type="range" id="op-rh" min="10" max="100" value="100" aria-label="Right opacity"></div>
-      <div class="mesh" style="grid-template-columns:auto auto minmax(0,1fr)"><input type="checkbox" id="wmOn" checked aria-label="Colour cut white matter"><input type="color" id="col-wm" value="#e9b9a3" aria-label="Cut white matter colour"><span>Cut white matter (callosum, commissures, brainstem)</span></div>
+      <div class="hemis">
+        <label><input type="checkbox" id="vis-lh" checked aria-label="Show left hemisphere"><input type="color" id="col-lh" value="#e07a5f" aria-label="Left colour">Left</label>
+        <label><input type="checkbox" id="vis-rh" checked aria-label="Show right hemisphere"><input type="color" id="col-rh" value="#e07a5f" aria-label="Right colour">Right</label>
+        <label title="White matter cut surfaces: callosum, commissures, brainstem"><input type="checkbox" id="wmOn" checked aria-label="Colour white matter"><input type="color" id="col-wm" value="#e9b9a3" aria-label="White matter colour">White matter</label>
+      </div>
+      <div class="opac" hidden><span>Opacity</span><span>L</span><input type="range" id="op-lh" min="10" max="100" value="100" aria-label="Left opacity"><span>R</span><input type="range" id="op-rh" min="10" max="100" value="100" aria-label="Right opacity"></div>
       <div class="lab"><span>Pull hemispheres apart</span><span id="gapv">0 mm</span></div>
       <input type="range" id="gap" min="0" max="80" value="0" aria-label="Hemisphere separation">
       <div class="lab"><span>Explode: lobes, then gyri</span><span id="expv">0%</span></div>
@@ -104,6 +128,43 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <p class="note">Insula and circular sulcus stay fixed. The opercula stretch away elastically from that hinge, and the surface never tears.</p>
     </section>
     <section>
+      <h3>MRI</h3>
+      <button id="mprTog2" aria-pressed="false" style="width:100%;font-weight:800">Show MRI slices (M)</button>
+      <div id="mriCtl" hidden>
+        <div class="row"><label for="mSer">Series</label><select id="mSer" style="flex:2"></select></div>
+        <div class="row" id="ovRow"><label for="mOv">Overlay</label><select id="mOv" style="flex:2"><option value="off">None</option><option value="blend">Blend</option><option value="hot">Colour overlay</option><option value="mg">Magenta / green</option><option value="ck">Checkerboard</option></select></div>
+        <div id="ovCtl" hidden>
+          <div class="row"><label for="mOs">Overlay series</label><select id="mOs" style="flex:2"></select></div>
+          <div class="row"><input type="checkbox" id="mOinv" checked><label for="mOinv">Invert the overlay (white matter bright; on by default for the 3D IR)</label></div>
+          <div id="ovA"><div class="lab"><span>Overlay opacity</span><span id="mOav">50%</span></div><input type="range" id="mOa" min="0" max="100" value="50" aria-label="Overlay opacity"></div>
+          <div id="ovC" hidden><div class="lab"><span>Checker size</span><span id="mCkv">12 mm</span></div><input type="range" id="mCk" min="3" max="40" value="12" aria-label="Checker size"></div>
+          <details class="sub"><summary>Overlay window</summary>
+          <div class="lab"><span>Overlay level</span></div><input type="range" id="mOl" min="0" max="255" value="128" aria-label="Overlay level">
+          <div class="lab"><span>Overlay width</span></div><input type="range" id="mOw" min="2" max="400" value="255" aria-label="Overlay width">
+          <p class="note">The 3D IR is motion-corrected to the MPRAGE (rigid, mutual information within the brain). It had moved about 1.2 mm head to foot and less than 0.6° in rotation.</p>
+          </details>
+        </div>
+        <details class="sub"><summary>Window and level</summary>
+        <div class="lab"><span>Level</span></div><input type="range" id="mLev" min="0" max="255" value="128" aria-label="Window level">
+        <div class="lab"><span>Width</span></div><input type="range" id="mWid" min="2" max="400" value="255" aria-label="Window width">
+        <div class="seg"><button id="mWL" aria-pressed="false">Drag sets window</button><button id="mReset">Reset zoom and window</button></div>
+        </details>
+        <details class="sub"><summary>Display</summary>
+        <div class="row"><input type="checkbox" id="mXh" checked><label for="mXh">Crosshair lines (X); the coloured dots at the edges stay and can be dragged to move one plane</label></div>
+        <div class="row"><input type="checkbox" id="mInv"><label for="mInv">Invert the image (I)</label></div>
+        <div class="row"><input type="checkbox" id="mOut" checked><label for="mOut">Pial outline on the slices (gyrus colours when labels are on)</label></div>
+        <div class="row"><input type="checkbox" id="mHov" checked><label for="mHov">Name the gyrus under the mouse on the slices (nearest labelled cortex; can be off near sulci and the midline)</label></div>
+        </details>
+        <details class="sub"><summary>In 3D</summary>
+        <div class="row"><input type="checkbox" id="m3d"><label for="m3d">Show the slices in 3D</label></div>
+        <div class="row"><label for="mClip">Cut the surface</label><select id="mClip" style="flex:2"><option value="none">No cut</option><option value="ax">At the axial slice</option><option value="cor">At the coronal slice</option><option value="sag">At the sagittal slice</option></select><button id="mFlip" aria-pressed="false" hidden>Flip</button></div>
+        </details>
+        <details class="sub"><summary>Mouse and keys</summary>
+        <p class="note">Click or drag in a pane to move the crosshair, scroll or use the arrow keys to page one slice at a time, right-drag for window and level, shift-drag to pan, ctrl-scroll to zoom, and double-click any view, the 3D one included, to fill the viewer (double-click again or press Esc to go back). Click the brain to send the crosshair there. The slices line up with the surface while the hemispheres aren't pulled apart, spread or exploded.</p>
+        </details>
+      </div>
+    </section>
+    <section>
       <h3>Gyri</h3>
       <div class="draft">Draft labels: segmented automatically along sulcal fundi and named by me, not by FreeSurfer. Boundaries at interrupted sulci will be off in places.</div>
       <div class="row"><input type="checkbox" id="hoverOn" checked><label for="hoverOn">Live label under the mouse</label></div>
@@ -113,27 +174,22 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       
     </section>
     <section>
-      <h3>Surface shading</h3>
-      <div class="seg" id="shade">
-        <button data-s="depth" aria-pressed="true">Sulcal depth</button><button data-s="curv" aria-pressed="false">Curvature</button><button data-s="plain" aria-pressed="false">Plain</button><button data-s="gyri" aria-pressed="false">Gyri</button>
+      <h3>Grab and deform</h3>
+      <div class="row"><input type="checkbox" id="dfOn"><label for="dfOn">Grab mode: drag a gyrus to pull it (G)</label></div>
+      <div id="dfCtl" hidden>
+        <div class="seg" id="dfMode"><button data-d="spring" aria-pressed="true">Spring back</button><button data-d="freeze" aria-pressed="false">Stay put</button></div>
+        <div class="lab"><span>Grab size</span><span id="dfSv">12 mm</span></div><input type="range" id="dfSize" min="5" max="30" value="12" aria-label="Grab size">
+        <div class="lab"><span>Wobble</span></div><input type="range" id="dfWob" min="0" max="100" value="15" aria-label="Wobble">
+        <p class="note">Drag on the brain to grab; drag empty space to rotate. Only the gyrus you grab moves; its neighbours stay put until the sulcus between them has closed, then get pushed, so nothing passes through anything else. In Stay put, press Spring back to let everything bounce home.</p>
       </div>
-      <div class="lab"><span>Contrast</span></div>
-      <input type="range" id="contrast" min="0" max="100" value="70" aria-label="Shading contrast">
     </section>
     <section>
       <h3>Rendering</h3>
       <div class="row"><label for="bgCol">Background</label><input type="color" id="bgCol" value="#e9e6e1" aria-label="Background colour"><button id="bgReset" style="min-height:30px;padding:3px 9px;font-size:13px">Default</button></div>
-      <div class="row"><input type="checkbox" id="orbOn"><label for="orbOn">Orbiting light (visible)</label></div>
-      <div id="orbCtl" hidden><div class="lab"><span>Orbit speed</span></div><input type="range" id="orbSpd" min="0" max="100" value="35" aria-label="Orbit speed">
-      <div class="lab"><span>Orbit height</span></div><input type="range" id="orbEl" min="-60" max="80" value="30" aria-label="Orbit height"></div>
-      <div class="seg" id="mode">
+            <div class="seg" id="mode">
         <button data-r="std" aria-pressed="true">Standard</button><button data-r="cine" aria-pressed="false">Cinematic</button>
       </div>
       <div id="cineCtl" hidden>
-        <div class="lab"><span>Light direction</span><span id="azv"></span></div>
-        <input type="range" id="az" min="-180" max="180" value="-40" aria-label="Light azimuth">
-        <div class="lab"><span>Light height</span><span id="elv"></span></div>
-        <input type="range" id="el" min="-60" max="89" value="35" aria-label="Light elevation">
         <div class="lab"><span>Light size (shadow softness)</span></div>
         <input type="range" id="soft" min="0" max="100" value="35" aria-label="Light size">
         <div class="lab"><span>Light strength</span></div>
@@ -142,23 +198,40 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
         <input type="range" id="sky" min="0" max="100" value="55" aria-label="Ambient fill">
         <div class="lab"><span>Exposure</span></div>
         <input type="range" id="expo" min="20" max="250" value="110" aria-label="Exposure">
-        <div class="row"><input type="checkbox" id="follow" checked><label for="follow">Light moves with the camera</label></div>
         <p class="note" id="samples">Samples: 0</p>
+        <div class="row"><input type="checkbox" id="detail"><label for="detail">Pial texture and surface vessels</label></div>
+        <div id="detailCtl" hidden>
+          <div class="lab"><span>Vessels</span></div>
+          <input type="range" id="ves" min="0" max="100" value="17" aria-label="Vessel amount">
+          <div class="lab"><span>Surface texture</span></div>
+          <input type="range" id="tex" min="0" max="100" value="50" aria-label="Texture amount">
+          <p class="note">Procedural, for looks: the vessel pattern is generated, not traced from the scan. Turning this on also gives the cut white matter a fibre texture: transected fibres in the corpus callosum, mostly craniocaudal tracts in the brainstem.</p>
+        </div>
       </div>
     </section>
     <section>
-      <h3>Surface detail</h3>
-      <div class="row"><input type="checkbox" id="detail"><label for="detail">Pial texture and surface vessels</label></div>
-      <div id="detailCtl" hidden>
-        <div class="lab"><span>Vessels</span></div>
-        <input type="range" id="ves" min="0" max="100" value="17" aria-label="Vessel amount">
-        <div class="lab"><span>Surface texture</span></div>
-        <input type="range" id="tex" min="0" max="100" value="50" aria-label="Texture amount">
-        <p class="note">Procedural, for looks: the vessel pattern is generated, not traced from the scan. Turning this on also gives the cut white matter a fibre texture: transected fibres in the corpus callosum, mostly craniocaudal tracts in the brainstem.</p>
+      <h3>Light source</h3>
+      <div class="row"><input type="checkbox" id="orbOn"><label for="orbOn">Show the light source</label></div>
+      <div id="lightCtl" hidden>
+        <p class="note">Drag the glowing ball in the view to move the light, or use the sliders. Standard and Cinematic each keep their own light position.</p>
+        <div class="lab"><span>Light direction</span><span id="azv"></span></div>
+        <input type="range" id="az" min="-180" max="180" value="0" aria-label="Light azimuth">
+        <div class="lab"><span>Light height</span><span id="elv"></span></div>
+        <input type="range" id="el" min="-60" max="89" value="0" aria-label="Light elevation">
+        <div class="row"><input type="checkbox" id="follow" checked><label for="follow">Light moves with the camera</label></div>
       </div>
     </section>
-    <section>
-      <h3>Label dataset</h3>
+    <section hidden>
+      
+
+      <div class="seg" id="shade">
+        <button data-s="depth" aria-pressed="true">Sulcal depth</button><button data-s="curv" aria-pressed="false">Curvature</button><button data-s="plain" aria-pressed="false">Plain</button><button data-s="gyri" aria-pressed="false">Gyri</button>
+      </div>
+      <div class="lab"><span>Contrast</span></div>
+      <input type="range" id="contrast" min="0" max="100" value="70" aria-label="Shading contrast">
+    </section>
+    <section hidden>
+      
       <div class="seg" id="lset" style="margin:8px 0"><button data-l="clean" aria-pressed="true">Cleaned</button><button data-l="painted" aria-pressed="false">Hand-painted (backup)</button></div>
     </section>
     <section>
@@ -293,13 +366,17 @@ function cineSample(){
   renderer.setRenderTarget(rtB);renderer.render(qScene,qCam);[rtA,rtB]=[rtB,rtA];
   nAcc++;
 }
-function setCine(on){cine=on;$('#cineCtl').hidden=!on;try{orbLight.visible=orbOn&&!on}catch(e){}
+function setCine(on){lsSwap(on);if(!on&&$('#detail').checked){$('#detail').checked=false;try{setDetail()}catch(e){}}cine=on;$('#cineCtl').hidden=!on;try{orbLight.visible=orbOn&&!on}catch(e){}
   key.visible=rim.visible=!on;try{if(orbOn&&!on)key.visible=false}catch(e){}keyC.visible=skyC.visible=skyC2.visible=on;hemi.intensity=on?.06:.5;
   for(const h in H){H[h].mesh.castShadow=H[h].mesh.receiveShadow=on;if(H[h].seal)H[h].seal.castShadow=H[h].seal.receiveShadow=on}
   colour();sizeRT();}
-const resize=()=>{const vb=document.getElementById('views');cv.style.top=(innerWidth<600&&vb&&!vb.hidden)?(vb.offsetTop+vb.offsetHeight+6)+'px':'0px';cv.style.height=(fig.clientHeight-parseFloat(cv.style.top))+'px';const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
+const resize=()=>{const vb=document.getElementById('views'),M=document.getElementById('mpr'),mp=fig.classList.contains('mpr');const top=((innerWidth<600||mp)&&vb&&!vb.hidden)?(vb.offsetTop+vb.offsetHeight+6):0;
+  cv.style.visibility='';
+  if(mp&&M){M.style.top=top+'px';if(M.dataset.max==='v3d'){cv.style.left='0px';cv.style.width='100%';cv.style.top=top+'px';cv.style.height=(fig.clientHeight-top)+'px'}else if(M.dataset.max){cv.style.visibility='hidden'}else{const fr=fig.getBoundingClientRect(),r=M.querySelector('.ph').getBoundingClientRect();cv.style.left=(r.left-fr.left)+'px';cv.style.top=(r.top-fr.top)+'px';cv.style.width=r.width+'px';cv.style.height=r.height+'px'}}
+  else{cv.style.left='0px';cv.style.width='100%';cv.style.top=top+'px';cv.style.height=(fig.clientHeight-top)+'px'}
+  const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof sizeRT==='function')sizeRT()};
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
-(function loop(){requestAnimationFrame(loop);try{orbFrame()}catch(e){}if(spin){root.rotation.z+=.004;nAcc=0}controls.update();
+(function loop(){requestAnimationFrame(loop);try{orbFrame()}catch(e){}try{dfFrame()}catch(e){}try{mprFrame()}catch(e){}if(spin){root.rotation.z+=.004;nAcc=0}controls.update();
   if(!cine){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   if(nAcc<MAXS){cineSample();cineSample();$('#samples').textContent='Samples: '+nAcc+(nAcc>=MAXS?' (done)':'')}
   renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);renderer.clear();quad.material=showM;showM.uniforms.tAcc.value=rtA.texture;showM.uniforms.expo.value=$('#expo').value/100;renderer.render(qScene,qCam);
@@ -421,18 +498,33 @@ $('#bgReset').addEventListener('click',()=>{fig.style.background='';$('#bgCol').
 let orbOn=false,orbAng=0.6;const orbDir=new THREE.Vector3(1,0,0),orbCtr=new THREE.Vector3();let orbR=100;
 const orbLight=new THREE.DirectionalLight(0xffffff,.95);orbLight.visible=false;const orbTgt=new THREE.Object3D();scene.add(orbTgt);orbLight.target=orbTgt;scene.add(orbLight);
 const orbBulb=new THREE.Group();
-orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xfff6dc})));
-orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(1.9,24,16),new THREE.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:.28,depthWrite:false})));
-orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0xffe0a0,transparent:true,opacity:.1,depthWrite:false})));
+orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xfff2b8,toneMapped:false})));
+orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(1.7,24,16),new THREE.MeshBasicMaterial({color:0xffc24a,transparent:true,opacity:.45,depthWrite:false,toneMapped:false})));
+orbBulb.add(new THREE.Mesh(new THREE.SphereGeometry(2.8,24,16),new THREE.MeshBasicMaterial({color:0xffa31a,transparent:true,opacity:.16,depthWrite:false,toneMapped:false})));
 orbBulb.children.forEach(m=>{m.castShadow=false;m.receiveShadow=false});orbBulb.visible=false;scene.add(orbBulb);
-function orbFrame(){if(!orbOn)return;const b=worldBoxCached();orbCtr.copy(b.c);orbR=b.r;
-  orbAng+=(+$('#orbSpd').value)/100*0.03;const el=(+$('#orbEl').value)*Math.PI/180;
-  orbDir.set(Math.cos(orbAng)*Math.cos(el),Math.sin(orbAng)*Math.cos(el),Math.sin(el));
-  orbBulb.position.copy(orbCtr).addScaledVector(orbDir,orbR*1.25);orbBulb.scale.setScalar(orbR*.035);
-  orbLight.position.copy(orbCtr).addScaledVector(orbDir,orbR*2);orbTgt.position.copy(orbCtr);
-  if(+$('#orbSpd').value>0)nAcc=0}
+let bulbOn=false;const _kd=new THREE.Vector3(),keyT=new THREE.Object3D();scene.add(keyT);key.target=keyT;
+const LS={std:{az:0,el:0},cine:{az:-40,el:35}};
+function lsSwap(on){if(on===cine)return;LS[cine?'cine':'std']={az:+$('#az').value,el:+$('#el').value};const n=LS[on?'cine':'std'];$('#az').value=n.az;$('#el').value=n.el;$('#azv').textContent=n.az+'°';$('#elv').textContent=n.el+'°'}
+function lightDirWorld(){const az=$('#az').value*Math.PI/180,el=$('#el').value*Math.PI/180;
+  if($('#follow').checked)return _kd.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).applyQuaternion(camera.quaternion);
+  return _kd.set(Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el))}
+let _wbcN=0;
+function orbFrame(){if(++_wbcN%30===0)_wbc=null;const b=worldBoxCached(),d=lightDirWorld();
+  if(!cine){keyT.position.copy(b.c);camera.updateMatrixWorld();key.position.copy(camera.worldToLocal(b.c.clone().addScaledVector(d,b.r*3)))}
+  if(!bulbOn)return;orbBulb.position.copy(b.c).addScaledVector(d,b.r*1.15);orbBulb.scale.setScalar(b.r*.022)}
+// drag the light source ball
+let ldrag=false;const _ray=new THREE.Raycaster(),_ndc=new THREE.Vector2();
+function rayAt(e){const r=cv.getBoundingClientRect();_ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_ray.setFromCamera(_ndc,camera);return _ray}
+function setLightDir(d){let az,el;if($('#follow').checked){const c=d.clone().applyQuaternion(camera.quaternion.clone().invert());az=Math.atan2(c.x,c.z);el=Math.asin(Math.max(-1,Math.min(1,c.y)))}else{az=Math.atan2(d.x,d.y);el=Math.asin(Math.max(-1,Math.min(1,d.z)))}
+  $('#az').value=Math.round(az*180/Math.PI);$('#el').value=Math.round(Math.max(-60,Math.min(89,el*180/Math.PI)));$('#az').dispatchEvent(new Event('input'))}
+cv.addEventListener('pointerdown',e=>{if(!bulbOn||e.button!==0)return;if(!rayAt(e).intersectObject(orbBulb,true).length)return;
+  e.stopImmediatePropagation();e.preventDefault();ldrag=true;$('#pick').hidden=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.style.cursor='grabbing'},{capture:true});
+cv.addEventListener('pointermove',e=>{if(!ldrag){if(bulbOn&&!e.buttons)cv.style.cursor=rayAt(e).intersectObject(orbBulb,true).length?'grab':'';return}
+  e.stopImmediatePropagation();const b=worldBoxCached(),Rr=b.r*1.15,ray=rayAt(e).ray,t=Math.max(0,b.c.clone().sub(ray.origin).dot(ray.direction)),off=ray.origin.clone().addScaledVector(ray.direction,t).sub(b.c),L=off.length();
+  const d=L<Rr?ray.origin.clone().addScaledVector(ray.direction,t-Math.sqrt(Rr*Rr-L*L)).sub(b.c).normalize():off.normalize();setLightDir(d)},{capture:true});
+cv.addEventListener('pointerup',e=>{if(!ldrag)return;e.stopImmediatePropagation();ldrag=false;cv.style.cursor='';try{cv.releasePointerCapture(e.pointerId)}catch(_){}},{capture:true});
 let _wbc=null;function worldBoxCached(){if(!_wbc){const b=worldBox();_wbc={c:b.getCenter(new THREE.Vector3()),r:b.getSize(new THREE.Vector3()).length()/2}}return _wbc}
-function setOrb(){orbOn=$('#orbOn').checked;$('#orbCtl').hidden=!orbOn;_wbc=null;orbBulb.visible=orbOn;orbLight.visible=orbOn&&!cine;key.visible=!cine&&!orbOn;nAcc=0;orbFrame()}
+function setOrb(){bulbOn=$('#orbOn').checked;$('#lightCtl').hidden=!bulbOn;_wbc=null;orbBulb.visible=bulbOn;orbFrame();nAcc=0}
 $('#orbOn').addEventListener('change',setOrb);
 // ---------- white-matter cut classes: 1 callosum (transected), 2 brainstem, 3 diencephalon/septum
 function computeWM(h){const G=H[h],b=G.base,n=G.gy.length,a=G.mesh.geometry.attributes.aWM,w=a.array;w.fill(0);
@@ -545,12 +637,14 @@ function applySpread(){
   const t=$('#spread').value/100,x=$('#explode').value/100;$('#sylv').textContent=Math.round(t*100)+'%';$('#expv').textContent=Math.round(x*100)+'%';
   explodeIndex(x);
   for(const h in H){const {base,D,mesh}=H[h];if(!D)continue;const pa=mesh.geometry.attributes.position,a=pa.array,E=explodeOffsets(h,x);
-    for(let i=0;i<a.length;i++)a[i]=base[i]+t*D[i]+E[i];
+    if(!H[h].pre||H[h].pre.length!==a.length)H[h].pre=new Float32Array(a.length);const PR=H[h].pre,Z=H[h].dfz;
+    for(let i=0;i<a.length;i++){const v=base[i]+t*D[i]+E[i];PR[i]=v;a[i]=Z?v+Z[i]:v}try{if(DF.pokes.some(p=>p.h===h))dfApply(h,true)}catch(e){}
     pa.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere()}
   placeShells();nAcc=0;
 }
 $('#cutOn').addEventListener('change',()=>{idxKey='';applySpread()});
-$('#explode').addEventListener('input',()=>{applySpread();arrange()});
+$('#explode').addEventListener('input',()=>{$('#explodeQ').value=$('#explode').value;applySpread();arrange()});
+$('#explodeQ').addEventListener('input',()=>{$('#explode').value=$('#explodeQ').value;applySpread();arrange()});
 $('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
 $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
 // ---------- hide / show gyri
@@ -622,7 +716,7 @@ let lastPaint=0;cv.addEventListener('pointermove',e=>{if(painting&&tool!=='fill'
 addEventListener('pointerup',e=>{if(painting){painting=false;if(stroke){saveEdits();stroke=null}return}
   if(!down||e.target!==cv)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>4||e.button!==0)return;
   const p=pick(e);const tag=$('#pick');if(!p){tag.hidden=true;return}
-  showTagAt(e,gyName(p))});
+  showTagAt(e,gyName(p));try{if(MR.on)mprFromVertex(p.h,p.v)}catch(err){}});
 function setEdit(on){return;editing=on;$('#editCtl').hidden=!on;$('#editBtn').setAttribute('aria-pressed',on);
   controls.mouseButtons=on?{LEFT:-1,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE}:{LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
   if(on&&!labelsOn)setLabels(true)
@@ -648,7 +742,7 @@ seg('#scheme','c',v=>{scheme=v;colour();buildList();if(!labelsOn)setLabels(true)
 seg('#shade','s',v=>{if(v==='gyri'){setLabels(!labelsOn);return}shade=v;colour();syncLab()});
 $('#labTog').addEventListener('click',e=>{e.stopPropagation();setLabels(!labelsOn)});
 $('#labTog2').addEventListener('click',()=>setLabels(!labelsOn));
-addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='l'||e.key==='L'){$('#labTog').click()}});
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=search],input[type=number],input:not([type]),textarea,select,[contenteditable=true]'))return;if(e.key==='l'||e.key==='L'){$('#labTog').click()}});
 seg('#lset','l',v=>{for(const h in H){const G=H[h],src=v==='painted'&&G.painted?G.painted:G.clean;G.draft=src.slice();G.gy.set(src);computeWM(h)}undoStack.length=0;colour();rebuildIndex();if(editing)$('#edTxt').value=exportEdits()});
 seg('#tool','t',v=>{tool=v;$('#toolHelp').textContent={push:'Push: drag from inside the selected gyrus across its border; the border moves outward under the brush, taking over the neighbour.',pull:'Pull back: drag over the selected gyrus near its border; the neighbouring gyri reclaim it from the edge inward.',brush:'Paint: everything under the brush becomes the selected gyrus.',fill:'Fill patch: click once to give a whole auto-segmented patch to the selected gyrus.'}[v]});
 seg('#mode','r',v=>setCine(v==='cine'));
@@ -664,12 +758,336 @@ $('#col-wm').addEventListener('input',colour);$('#wmOn').addEventListener('chang
 });
 $('#gap').addEventListener('input',arrange);
 
-$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='labTog')return;
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='labTog'||b.id==='mprTog')return;
   if(b.id==='spin'){spin=!spin;b.setAttribute('aria-pressed',spin);if(!spin){root.rotation.z=0;arrange()}return}
   spin=false;$('#spin').setAttribute('aria-pressed',false);root.rotation.z=0;
   if(b.dataset.v!=='ML'&&b.dataset.v!=='MR'){$('#vis-lh').checked=true;$('#vis-rh').checked=true}
   arrange();view(b.dataset.v)});
-addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const v={'1':'L','2':'R','3':'A','4':'P','5':'S','6':'I'}[e.key];if(v){$('#vis-lh').checked=$('#vis-rh').checked=true;arrange();view(v)}});
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=search],input[type=number],input:not([type]),textarea,select,[contenteditable=true]'))return;const v={'1':'L','2':'R','3':'A','4':'P','5':'S','6':'I'}[e.key];if(v){$('#vis-lh').checked=$('#vis-rh').checked=true;arrange();view(v)}});
+// ---------- MRI: three linked reformats (axial, coronal, sagittal) registered to the surface
+const MRI_INFO=/*MRI*/{"meshToLPS": [[-0.999592, 0.02213, -0.018074, 4.504889], [-0.021932, -0.999698, -0.011073, -13.799232], [-0.018314, -0.010673, 0.999775, -28.357589], [0.0, 0.0, 0.0, 1.0]], "series": [{"id": "mri_ss", "name": "Skull-stripped MPRAGE (denoised)", "dims": [176, 256, 256], "A": [[-1.0, 0.0, 0.0, 91.705866], [0.0, 0.0, 1.0, -146.988401], [0.0, -1.0, 0.0, 107.218879], [0.0, 0.0, 0.0, 1.0]]}]}/*/MRI*/;
+const PV=[{k:'ax',name:'Axial',n:2,r:[1,0,0],d:[0,1,0],col:'#e9b949',lab:['R','L','A','P']},
+  {k:'cor',name:'Coronal',n:1,r:[1,0,0],d:[0,0,-1],col:'#5fbf7f',lab:['R','L','S','I']},
+  {k:'sag',name:'Sagittal',n:0,r:[0,1,0],d:[0,0,-1],col:'#5fa8e0',lab:['A','P','S','I']}];
+const MR={on:false,sid:MRI_INFO.series[0].id,ov:'off',osid:null,oinv:true,oinvFor:null,xh:true,inv:false,hov:'ax',oa:.5,ck:12,vols:{},cross:null,wl:{},clip:'none',flip:false,max:null,wlVer:0,dirty:new Set(),V:null,hash:null,panes:{},planes:{},loading:{}};
+const M2L=new THREE.Matrix4();{const m=MRI_INFO.meshToLPS;M2L.set(...m[0],...m[1],...m[2],...m[3])}
+const mriG=new THREE.Group();mriG.matrixAutoUpdate=false;mriG.matrix.copy(new THREE.Matrix4().copy(M2L).invert());mriG.visible=false;inner.add(mriG);
+const crossM=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,12),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true,opacity:.95}));crossM.renderOrder=10;mriG.add(crossM);
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function mkVol(info,u8){
+  const A=new THREE.Matrix4();const a=info.A;A.set(...a[0],...a[1],...a[2],...a[3]);const Ai=A.clone().invert();
+  const [nk,ni,nj]=info.dims,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(const k of [0,nk-1])for(const i of [0,ni-1])for(const j of [0,nj-1]){const p=new THREE.Vector3(k,i,j).applyMatrix4(A);[p.x,p.y,p.z].forEach((v,c)=>{lo[c]=Math.min(lo[c],v);hi[c]=Math.max(hi[c],v)})}
+  const e=A.elements,sp=[0,1,2].map(c=>Math.max(...[0,1,2].map(col=>Math.abs(e[col*4+c]))));
+  const h=new Uint32Array(256);for(let q=0;q<u8.length;q+=7)h[u8[q]]++;let tot=0;for(let q=8;q<256;q++)tot+=h[q];
+  const pc=f=>{let c=0;for(let q=8;q<256;q++){c+=h[q];if(c>=tot*f)return q}return 255};const l=pc(.01),u=pc(.995);
+  const cl=[1e9,1e9,1e9],ch=[-1e9,-1e9,-1e9];{const [a,b,c]=info.dims;for(let k=0;k<a;k+=2)for(let i=0;i<b;i+=2)for(let j=0;j<c;j+=2){if(u8[(k*b+i)*c+j]<=Math.max(12,l)) continue;const p=new THREE.Vector3(k,i,j).applyMatrix4(A);[p.x,p.y,p.z].forEach((v,q)=>{if(v<cl[q])cl[q]=v;if(v>ch[q])ch[q]=v})}for(let q=0;q<3;q++){cl[q]=Math.max(lo[q],cl[q]-6);ch[q]=Math.min(hi[q],ch[q]+6)}}
+  const fit={};for(const V of PV){const us=[],vs=[];for(const x of [cl[0],ch[0]])for(const y of [cl[1],ch[1]])for(const z of [cl[2],ch[2]]){us.push(dot3([x,y,z],V.r));vs.push(dot3([x,y,z],V.d))}fit[V.k]={umin:Math.min(...us),umax:Math.max(...us),vmin:Math.min(...vs),vmax:Math.max(...vs)}}
+  const ext={};for(const V of PV){const us=[],vs=[];for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [lo[2],hi[2]]){us.push(dot3([x,y,z],V.r));vs.push(dot3([x,y,z],V.d))}
+    ext[V.k]={umin:Math.min(...us),umax:Math.max(...us),vmin:Math.min(...vs),vmax:Math.max(...vs)}}
+  return {info,u8,A,Ai,dims:info.dims,lo,hi,sp,ext,fit,step:Math.min(...sp),wl0:[(l+u)/2,Math.max(4,u-l)]}}
+async function loadSeries(id){
+  if(MR.vols[id])return MR.vols[id];if(MR.loading[id])return MR.loading[id];
+  const info=MRI_INFO.series.find(s=>s.id===id);
+  return MR.loading[id]=(async()=>{
+    if(!(window.MRI&&MRI[id]))await addScript('data/'+id+'.js');
+    const bin=atob(MRI[id]);delete MRI[id];const z=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)z[i]=bin.charCodeAt(i);
+    const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const v=mkVol(info,new Uint8Array(buf));MR.vols[id]=v;if(!MR.wl[id])MR.wl[id]=v.wl0.slice();return v})()}
+const vol=()=>MR.vols[MR.sid];
+// surface vertices in scanner (LPS) space, for outlines and naming the gyrus at the crosshair
+function prepSurf(){if(MR.V)return;MR.V={};const e=M2L.elements;
+  for(const h in H){const b=H[h].base,n=b.length/3,o=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2];o[i*3]=e[0]*x+e[4]*y+e[8]*z+e[12];o[i*3+1]=e[1]*x+e[5]*y+e[9]*z+e[13];o[i*3+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}MR.V[h]=o}
+  const C=3,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const h in MR.V){const o=MR.V[h];for(let i=0;i<o.length;i++){const c=i%3;if(o[i]<lo[c])lo[c]=o[i];if(o[i]>hi[c])hi[c]=o[i]}}
+  const N=[0,1,2].map(c=>Math.ceil((hi[c]-lo[c])/C)+1),cnt=new Int32Array(N[0]*N[1]*N[2]+1),items=[],cell=(x,y,z)=>{const a=Math.floor((x-lo[0])/C),b=Math.floor((y-lo[1])/C),c=Math.floor((z-lo[2])/C);return (a<0||b<0||c<0||a>=N[0]||b>=N[1]||c>=N[2])?-1:(a*N[1]+b)*N[2]+c};
+  const hs=Object.keys(MR.V),all=[];hs.forEach((h,hi_)=>{const o=MR.V[h];for(let i=0;i<o.length/3;i++){const c=cell(o[i*3],o[i*3+1],o[i*3+2]);cnt[c+1]++;all.push(c,hi_,i)}});
+  for(let i=0;i<cnt.length-1;i++)cnt[i+1]+=cnt[i];const at=cnt.slice(),it=new Int32Array(all.length/3*2);
+  for(let q=0;q<all.length;q+=3){const p=at[all[q]]++;it[p*2]=all[q+1];it[p*2+1]=all[q+2]}
+  MR.hash={C,lo,N,cnt,it,hs,cell}}
+function gyAt(p){prepSurf();const S=MR.hash,a=Math.floor((p[0]-S.lo[0])/S.C),b=Math.floor((p[1]-S.lo[1])/S.C),c=Math.floor((p[2]-S.lo[2])/S.C);let best=null,bd=9;
+  for(let x=a-1;x<=a+1;x++)for(let y=b-1;y<=b+1;y++)for(let z=c-1;z<=c+1;z++){if(x<0||y<0||z<0||x>=S.N[0]||y>=S.N[1]||z>=S.N[2])continue;const ci=(x*S.N[1]+y)*S.N[2]+z;
+    for(let q=S.cnt[ci];q<S.cnt[ci+1];q++){const h=S.hs[S.it[q*2]],i=S.it[q*2+1],o=MR.V[h],d=(o[i*3]-p[0])**2+(o[i*3+1]-p[1])**2+(o[i*3+2]-p[2])**2;if(d<bd){bd=d;best={h,v:i}}}}
+  return best}
+// ---------- panes
+const mprEl=$('#mpr');
+for(const V of PV){const el=mprEl.querySelector('[data-k='+V.k+']'),cvs=el.querySelector('canvas');const P={V,el,cv:cvs,ctx:cvs.getContext('2d'),zoom:1,pu:0,pv:0,off:document.createElement('canvas'),key:'',raw:null,segKey:'',seg:null};MR.panes[V.k]=P;
+  el.style.setProperty('--pc',V.col)}
+function geom(P){const v=vol(),E=v.ext[P.V.k],F=v.fit[P.V.k],w=P.cv.clientWidth,h=P.cv.clientHeight,s=Math.min(w/(F.umax-F.umin),h/(F.vmax-F.vmin))*.96*P.zoom;
+  const uc=(F.umin+F.umax)/2+P.pu,vc=(F.vmin+F.vmax)/2+P.pv;return {w,h,s,X:u=>w/2+(u-uc)*s,Y:q=>h/2+(q-vc)*s,U:x=>uc+(x-w/2)/s,Vv:y=>vc+(y-h/2)/s,E}}
+function sliceImg(P){const v=vol(),V=P.V,s=MR.cross[V.n],key=MR.sid+'|'+s.toFixed(3);
+  if(P.key!==key){const E=v.ext[V.k],st=v.step,W=Math.round((E.umax-E.umin)/st)+1,Hh=Math.round((E.vmax-E.vmin)/st)+1,raw=new Uint8Array(W*Hh);
+    const p0=[0,0,0];for(let c=0;c<3;c++)p0[c]=V.r[c]*E.umin+V.d[c]*E.vmin+(c===V.n?s:0);
+    const e=v.Ai.elements,f=p=>[e[0]*p[0]+e[4]*p[1]+e[8]*p[2]+e[12],e[1]*p[0]+e[5]*p[1]+e[9]*p[2]+e[13],e[2]*p[0]+e[6]*p[1]+e[10]*p[2]+e[14]],lin=p=>[e[0]*p[0]+e[4]*p[1]+e[8]*p[2],e[1]*p[0]+e[5]*p[1]+e[9]*p[2],e[2]*p[0]+e[6]*p[1]+e[10]*p[2]];
+    const f0=f(p0),fx=lin(V.r.map(x=>x*st)),fy=lin(V.d.map(x=>x*st)),[nk,ni,nj]=v.dims,u8=v.u8;
+    for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const k=Math.round(f0[0]+fx[0]*x+fy[0]*y),i=Math.round(f0[1]+fx[1]*x+fy[1]*y),j=Math.round(f0[2]+fx[2]*x+fy[2]*y);
+      if(k>=0&&i>=0&&j>=0&&k<nk&&i<ni&&j<nj)raw[y*W+x]=u8[(k*ni+i)*nj+j]}
+    P.raw=raw;P.W=W;P.H=Hh;P.key=key;P.wlv=-1}
+  if(P.wlv!==MR.wlVer){const [c,w]=MR.wl[MR.sid],lut=new Uint8Array(256);for(let q=0;q<256;q++)lut[q]=Math.max(0,Math.min(255,Math.round(((q-(c-w/2))/w)*255)));
+    if(P.off.width!==P.W||P.off.height!==P.H){P.off.width=P.W;P.off.height=P.H;if(P.tex){P.tex.dispose();P.tex=null}}
+    const cx=P.off.getContext('2d'),im=cx.createImageData(P.W,P.H),d=im.data;for(let q=0;q<P.raw.length;q++){const g=lut[P.raw[q]];d[q*4]=d[q*4+1]=d[q*4+2]=g;d[q*4+3]=P.raw[q]?255:0}cx.putImageData(im,0,0);
+    P.wlv=MR.wlVer;if(P.tex)P.tex.needsUpdate=true;P.texDirty=true}}
+function contour(P){const V=P.V,s=MR.cross[V.n],key=s.toFixed(3)+'|'+$('#vis-lh').checked+$('#vis-rh').checked;if(P.segKey===key)return P.seg;prepSurf();
+  const out=[],gv=[],hv=[];for(const h in H){if(!$('#vis-'+h).checked)continue;const o=MR.V[h],ix=H[h].idx0,n=V.n;
+    for(let f=0;f<ix.length;f+=3){const a=ix[f],b=ix[f+1],c=ix[f+2],da=o[a*3+n]-s,db=o[b*3+n]-s,dc=o[c*3+n]-s;if((da>0)===(db>0)&&(db>0)===(dc>0))continue;
+      const pts=[];for(const [p,q,dp,dq] of [[a,b,da,db],[b,c,db,dc],[c,a,dc,da]]){if((dp>0)!==(dq>0)){const t=dp/(dp-dq),x=o[p*3]+(o[q*3]-o[p*3])*t,y=o[p*3+1]+(o[q*3+1]-o[p*3+1])*t,z=o[p*3+2]+(o[q*3+2]-o[p*3+2])*t;pts.push(V.r[0]*x+V.r[1]*y+V.r[2]*z,V.d[0]*x+V.d[1]*y+V.d[2]*z)}}
+      if(pts.length===4){out.push(...pts);gv.push(Math.abs(da)<Math.abs(db)?a:b);hv.push(h)}}}
+  P.seg={p:new Float32Array(out),g:gv,h:hv};P.segKey=key;return P.seg}
+
+// one voxel-thick slice, sampled per screen pixel: interpolation stays within the slice plane
+function smp(v){const [nk,ni,nj]=v.dims,u8=v.u8,ninj=ni*nj;
+  return (pk,pi,pj)=>{if(pk<-.5||pi<-.5||pj<-.5||pk>nk-.5||pi>ni-.5||pj>nj-.5)return -1;pk=Math.min(Math.max(pk,0),nk-1);pi=Math.min(Math.max(pi,0),ni-1);pj=Math.min(Math.max(pj,0),nj-1);
+    let k0=Math.floor(pk),i0=Math.floor(pi),j0=Math.floor(pj);if(k0>=nk-1)k0=nk-2;if(i0>=ni-1)i0=ni-2;if(j0>=nj-1)j0=nj-2;const a=pk-k0,b=pi-i0,c=pj-j0,o=(k0*ni+i0)*nj+j0;
+    const c00=u8[o]*(1-c)+u8[o+1]*c,c01=u8[o+nj]*(1-c)+u8[o+nj+1]*c,c10=u8[o+ninj]*(1-c)+u8[o+ninj+1]*c,c11=u8[o+ninj+nj]*(1-c)+u8[o+ninj+nj+1]*c;
+    return (c00*(1-b)+c01*b)*(1-a)+(c10*(1-b)+c11*b)*a}}
+const HOT=new Uint8Array(256*3);for(let q=0;q<256;q++){const t=q/255;HOT[q*3]=Math.min(255,t*3*255);HOT[q*3+1]=Math.min(255,Math.max(0,(t*3-1)*255));HOT[q*3+2]=Math.min(255,Math.max(0,(t*3-2)*255))}
+const toVox=(vv,p)=>{const e=vv.Ai.elements;return [e[0]*p[0]+e[4]*p[1]+e[8]*p[2]+e[12],e[1]*p[0]+e[5]*p[1]+e[9]*p[2]+e[13],e[2]*p[0]+e[6]*p[1]+e[10]*p[2]+e[14]]};
+function paintImg(P,G,dpr){const v=vol(),V=P.V,ov=MR.ov!=='off'&&MR.osid&&MR.vols[MR.osid]?MR.vols[MR.osid]:null,W=Math.round(G.w*dpr),Hh=Math.round(G.h*dpr);
+  const key=[MR.sid,MR.cross[V.n],G.s,G.U(0),G.Vv(0),W,Hh,MR.wlVer,ov?MR.osid+MR.ov+MR.oa+MR.ck+MR.oinv:'',MR.inv].join('|');if(P.imKey===key&&P.im)return;P.imKey=key;
+  if(!P.im||P.im.width!==W||P.im.height!==Hh)P.im=new ImageData(W,Hh);const d=P.im.data;
+  const lin=(vv,p)=>{const e=vv.Ai.elements;return [e[0]*p[0]+e[4]*p[1]+e[8]*p[2],e[1]*p[0]+e[5]*p[1]+e[9]*p[2],e[2]*p[0]+e[6]*p[1]+e[10]*p[2]]};
+  const p0=[0,0,0],u0=G.U(.5/dpr),v0=G.Vv(.5/dpr),st=1/(G.s*dpr);for(let c=0;c<3;c++)p0[c]=V.r[c]*u0+V.d[c]*v0+(c===V.n?MR.cross[V.n]:0);
+  const pre=vv=>({f0:toVox(vv,p0),fx:lin(vv,V.r.map(q=>q*st)),fy:lin(vv,V.d.map(q=>q*st)),s:smp(vv)});
+  const A=pre(v),B=ov?pre(ov):null,[c1,w1]=MR.wl[MR.sid],[c2,w2]=ov?MR.wl[MR.osid]:[0,1],lo1=c1-w1/2,lo2=c2-w2/2,al=MR.oa,ckpx=MR.ck*G.s*dpr,cx0=G.X(0)*dpr,cy0=G.Y(0)*dpr;
+  for(let y=0;y<Hh;y++){let k=A.f0[0]+A.fy[0]*y,i=A.f0[1]+A.fy[1]*y,j=A.f0[2]+A.fy[2]*y,k2=0,i2=0,j2=0;if(B){k2=B.f0[0]+B.fy[0]*y;i2=B.f0[1]+B.fy[1]*y;j2=B.f0[2]+B.fy[2]*y}
+    const rowOdd=Math.floor((y-cy0)/ckpx)&1;
+    for(let x=0;x<W;x++){const q=(y*W+x)*4,a=A.s(k,i,j);let g=a<0?0:Math.max(0,Math.min(255,(a-lo1)/w1*255)),R=g,Gc=g,Bc=g;
+      if(B){const b=B.s(k2,i2,j2);let h=b<0?0:Math.max(0,Math.min(255,(b-lo2)/w2*255));if(MR.oinv&&b>=0)h=(255-h)*Math.max(0,Math.min(1,(b-7)/8));
+        if(MR.ov==='blend'){R=Gc=Bc=g*(1-al)+h*al}
+        else if(MR.ov==='hot'){const hh=Math.round(h)*3,aa=al*Math.min(1,h/40);R=g*(1-aa)+HOT[hh]*aa;Gc=g*(1-aa)+HOT[hh+1]*aa;Bc=g*(1-aa)+HOT[hh+2]*aa}
+        else if(MR.ov==='mg'){R=h;Gc=g;Bc=h}
+        else if(MR.ov==='ck'){if(((Math.floor((x-cx0)/ckpx)&1)^rowOdd)===1){R=Gc=Bc=h}}
+        k2+=B.fx[0];i2+=B.fx[1];j2+=B.fx[2]}
+      if(MR.inv){R=255-R;Gc=255-Gc;Bc=255-Bc}d[q]=R;d[q+1]=Gc;d[q+2]=Bc;d[q+3]=255;k+=A.fx[0];i+=A.fx[1];j+=A.fx[2]}}}
+const dotPos=(vert,X0,Y0,w,h)=>vert?[[X0,7],[X0,h-7]]:[[7,Y0],[w-7,Y0]];
+function dotHit(P,e){const r=P.cv.getBoundingClientRect(),G=geom(P),mx=e.clientX-r.left,my=e.clientY-r.top,V=P.V,X0=G.X(dot3(MR.cross,V.r)),Y0=G.Y(dot3(MR.cross,V.d));
+  for(const Q of PV){if(Q===V)continue;for(const [a,b] of dotPos(!!V.r[Q.n],X0,Y0,G.w,G.h))if((a-mx)**2+(b-my)**2<=121)return Q}return null}
+function drawPane(P){const c=P.cv,dpr=Math.min(devicePixelRatio,2),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  const x=P.ctx;x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#000';x.fillRect(0,0,w,h);const v=vol();const V=P.V;
+  x.font='600 12px Manrope,system-ui,sans-serif';x.fillStyle='#bbb';
+  if(!v||!MR.cross){x.textAlign='center';x.fillText('Loading MRI…',w/2,h/2);x.textAlign='left';return}
+  const G=geom(P);paintImg(P,G,dpr);x.putImageData(P.im,0,0);
+  if($('#mOut').checked){const S=contour(P),paths=new Map(),lc=$('#col-lh').value;
+    for(let q=0;q<S.g.length;q++){const col=labelsOn?'#'+colOf(H[S.h[q]].gy[S.g[q]]).getHexString():'#ff6b57';let p=paths.get(col);if(!p){p=new Path2D();paths.set(col,p)}
+      p.moveTo(G.X(S.p[q*4]),G.Y(S.p[q*4+1]));p.lineTo(G.X(S.p[q*4+2]),G.Y(S.p[q*4+3]))}
+    x.lineWidth=labelsOn?1.1:.8;for(const [col,p] of paths){x.strokeStyle=col;x.stroke(p)}}
+  // crosshair: the other two planes, in their colours, with a gap at the centre
+  const cu=dot3(MR.cross,V.r),cvv=dot3(MR.cross,V.d),X0=G.X(cu),Y0=G.Y(cvv),gap=10;x.lineWidth=.75;
+  for(const Q of PV){if(Q===V)continue;const vert=!!V.r[Q.n];
+    if(MR.xh){x.strokeStyle=Q.col;x.beginPath();if(vert){x.moveTo(X0,0);x.lineTo(X0,Y0-gap);x.moveTo(X0,Y0+gap);x.lineTo(X0,h)}else{x.moveTo(0,Y0);x.lineTo(X0-gap,Y0);x.moveTo(X0+gap,Y0);x.lineTo(w,Y0)}x.stroke()}
+    x.fillStyle=Q.col;x.strokeStyle='rgba(0,0,0,.6)';for(const [a,b] of dotPos(vert,X0,Y0,w,h)){x.beginPath();x.arc(a,b,4.5,0,7);x.fill();x.stroke()}}
+  x.fillStyle='#ddd';x.textBaseline='middle';x.textAlign='center';x.fillText(V.lab[0],10,h/2);x.fillText(V.lab[1],w-10,h/2);x.fillText(V.lab[2],w/2,10);x.fillText(V.lab[3],w/2,h-10);
+  const sp=v.sp[V.n],lo=v.lo[V.n],tot=Math.round((v.hi[V.n]-lo)/sp)+1,idx=Math.round((MR.cross[V.n]-lo)/sp)+1;
+  x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=V.col;x.fillText(V.name,8,h-24);x.fillStyle='#bbb';x.fillText(idx+' / '+tot,8,h-8);x.textAlign='left'}
+function info(){const v=vol();if(!v||!MR.cross)return;const p=MR.cross,e=v.Ai.elements;
+  const k=Math.round(e[0]*p[0]+e[4]*p[1]+e[8]*p[2]+e[12]),i=Math.round(e[1]*p[0]+e[5]*p[1]+e[9]*p[2]+e[13]),j=Math.round(e[2]*p[0]+e[6]*p[1]+e[10]*p[2]+e[14]);
+  const [nk,ni,nj]=v.dims,val=(k>=0&&i>=0&&j>=0&&k<nk&&i<ni&&j<nj)?v.u8[(k*ni+i)*nj+j]:null;
+  const f=(a,pos,neg)=>(a>=0?pos:neg)+' '+Math.abs(a).toFixed(1);const g=gyAt(p);
+  $('#mprInfo').textContent=[f(p[0],'L','R'),f(-p[1],'A','P'),f(p[2],'S','I')].join('  ')+(val!=null?'  ·  signal '+val:'')+(MR.ov!=='off'&&MR.vols[MR.osid]?(()=>{const b=smp(MR.vols[MR.osid])(...toVox(MR.vols[MR.osid],p));return b<0?'':'  ·  overlay '+Math.round(b)})():'')+(g?'  ·  '+gyName(g):'')}
+function setCross(p,from){const v=vol();p=p.slice();if(v)for(let c=0;c<3;c++)p[c]=v.lo[c]+Math.round((p[c]-v.lo[c])/v.sp[c])*v.sp[c];MR.cross=p;for(const k in MR.panes)MR.dirty.add(k);MR.p3=true}
+function stepSlice(P,dir){const v=vol();if(!v)return;const V=P.V,sp=v.sp[V.n];const p=MR.cross.slice();
+  p[V.n]=Math.max(v.lo[V.n],Math.min(v.hi[V.n],p[V.n]+dir*sp));p[V.n]=v.lo[V.n]+Math.round((p[V.n]-v.lo[V.n])/sp)*sp;setCross(p)}
+function setWL(c,w){const v=MR.wl[MR.sid];v[0]=Math.max(0,Math.min(255,c));v[1]=Math.max(2,Math.min(400,w));MR.wlVer++;$('#mLev').value=Math.round(v[0]);$('#mWid').value=Math.round(v[1]);for(const k in MR.panes)MR.dirty.add(k);MR.p3=true}
+let wlMode=false;
+for(const k in MR.panes){const P=MR.panes[k],c=P.cv;let drag=null;
+  c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('pointerenter',()=>{MR.hov=k});
+  c.addEventListener('pointerdown',e=>{if(!vol()||!MR.cross)return;c.setPointerCapture(e.pointerId);const hq=(e.button===0&&!wlMode&&!e.shiftKey)?dotHit(P,e):null;const mode=hq?'line':(e.button===2||(e.button===0&&wlMode))?'wl':(e.button===1||e.shiftKey)?'pan':'x';
+    drag={mode,q:hq,x:e.clientX,y:e.clientY,wl:MR.wl[MR.sid].slice(),pu:P.pu,pv:P.pv};if(mode==='x')moveTo(e);e.preventDefault()});
+  const moveTo=e=>{const r=c.getBoundingClientRect(),G=geom(P),u=G.U(e.clientX-r.left),q=G.Vv(e.clientY-r.top),p=MR.cross.slice(),v=vol();
+    for(let a=0;a<3;a++){if(P.V.r[a])p[a]=u*P.V.r[a];if(P.V.d[a])p[a]=q*P.V.d[a];p[a]=Math.max(v.lo[a],Math.min(v.hi[a],p[a]))}setCross(p)};
+  c.addEventListener('pointermove',e=>{if(!drag){if(vol()&&MR.cross)c.style.cursor=dotHit(P,e)?'grab':'crosshair';mrHover(e,P);return}if(drag.mode==='x')moveTo(e);
+    else if(drag.mode==='line'){const r=c.getBoundingClientRect(),G=geom(P),Q=drag.q,p=MR.cross.slice(),v=vol();p[Q.n]=P.V.r[Q.n]?G.U(e.clientX-r.left)*P.V.r[Q.n]:G.Vv(e.clientY-r.top)*P.V.d[Q.n];p[Q.n]=Math.max(v.lo[Q.n],Math.min(v.hi[Q.n],p[Q.n]));setCross(p)}
+    else if(drag.mode==='wl')setWL(drag.wl[0]-(e.clientY-drag.y)*.6,drag.wl[1]+(e.clientX-drag.x)*.8);
+    else{const G=geom(P);P.pu=drag.pu-(e.clientX-drag.x)/G.s;P.pv=drag.pv-(e.clientY-drag.y)/G.s;MR.dirty.add(k)}});
+  c.addEventListener('pointerup',()=>{drag=null});c.addEventListener('pointerleave',()=>{if($('#mHov').checked)$('#pick').hidden=true});c.addEventListener('pointercancel',()=>{drag=null});
+  c.addEventListener('wheel',e=>{if(!vol()||!MR.cross)return;e.preventDefault();
+    if(e.ctrlKey||e.metaKey){const r=c.getBoundingClientRect(),G=geom(P),mx=e.clientX-r.left,my=e.clientY-r.top,u=G.U(mx),q=G.Vv(my);P.zoom=Math.max(.5,Math.min(12,P.zoom*Math.exp(-e.deltaY*.002)));
+      const G2=geom(P);P.pu+=u-G2.U(mx);P.pv+=q-G2.Vv(my);MR.dirty.add(k)}
+    else{// one wheel notch = one native slice; small trackpad deltas accumulate to a slice
+      let n=0;if(e.deltaMode||Math.abs(e.deltaY)>=50){n=Math.sign(e.deltaY);P.acc=0}else{P.acc=(P.acc||0)+e.deltaY;if(Math.abs(P.acc)>=50){n=Math.sign(P.acc);P.acc=0}}
+      if(n)stepSlice(P,-n)}},{passive:false});
+  c.addEventListener('dblclick',()=>mprMax(k))}
+function mprMax(k){MR.max=MR.max===k?null:k;mprEl.dataset.max=MR.max||'';resize();for(const q in MR.panes)MR.dirty.add(q);nAcc=0}
+cv.addEventListener('dblclick',e=>{if(MR.on&&!DF.on)mprMax('v3d')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&MR.on&&MR.max)mprMax(MR.max)});
+// ---------- the slices in 3D, and cutting the surface at a slice
+for(const V of PV){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,toneMapped:false,alphaTest:.5}));m.matrixAutoUpdate=false;m.visible=false;
+  const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([a,b])=>new THREE.Vector3(a,b,0))),new THREE.LineBasicMaterial({color:V.col}));m.add(ln);
+  mriG.add(m);MR.planes[V.k]=m}
+const clipP=new THREE.Plane();
+function place3D(){const v=vol();if(!v||!MR.cross)return;crossM.position.set(...MR.cross);
+  const show=$('#m3d').checked;
+  for(const V of PV){const m=MR.planes[V.k],P=MR.panes[V.k];m.visible=MR.on&&(show||MR.clip===V.k);if(!m.visible)continue;sliceImg(P);
+    if(!P.tex){P.tex=new THREE.CanvasTexture(P.off);P.tex.minFilter=THREE.LinearFilter;P.tex.generateMipmaps=false;m.material.map=P.tex;m.material.needsUpdate=true}
+    else if(P.texDirty)P.tex.needsUpdate=true;P.texDirty=false;
+    const E=v.ext[V.k],uc=(E.umin+E.umax)/2,vc=(E.vmin+E.vmax)/2,s=MR.cross[V.n],eu=E.umax-E.umin+v.step,ev=E.vmax-E.vmin+v.step;
+    const ax=new THREE.Vector3(...V.r).multiplyScalar(eu),ay=new THREE.Vector3(...V.d).multiplyScalar(-ev),az=new THREE.Vector3().crossVectors(new THREE.Vector3(...V.r),new THREE.Vector3(...V.d).negate());
+    const c=new THREE.Vector3(...V.r).multiplyScalar(uc).add(new THREE.Vector3(...V.d).multiplyScalar(vc));c.setComponent(V.n,s);
+    m.matrix.makeBasis(ax,ay,az).setPosition(c);m.matrixWorldNeedsUpdate=true}
+  nAcc=0}
+function applyClip(){const on=MR.on&&MR.clip!=='none',V=PV.find(q=>q.k===MR.clip);
+  const mats=[];for(const h in H){mats.push(H[h].mesh.material);if(H[h].seal)mats.push(H[h].seal.material)}
+  if(on&&MR.cross){mriG.updateMatrixWorld(true);const n=new THREE.Vector3(0,0,0),keepNeg={ax:true,cor:false,sag:true}[V.k]!==MR.flip;n.setComponent(V.n,keepNeg?-1:1);
+    clipP.setFromNormalAndCoplanarPoint(n,new THREE.Vector3(...MR.cross)).applyMatrix4(mriG.matrixWorld)}
+  for(const m of mats){const want=on?[clipP]:null;if((m.clippingPlanes&&m.clippingPlanes.length)!==(want&&want.length)){m.clippingPlanes=want;m.needsUpdate=true}}
+  if(on)nAcc=0}
+let lastCK='';
+function mprFrame(){if(!MR.on)return;if(MR.clip!=='none'){const k=root.rotation.z+'|'+MR.cross+'|'+MR.flip+'|'+MR.clip+'|'+!!(H.lh&&H.lh.seal)+!!(H.rh&&H.rh.seal);if(k!==lastCK){lastCK=k;applyClip()}}
+  if(MR.dirty.size){for(const k of MR.dirty)drawPane(MR.panes[k]);MR.dirty.clear();info()}
+  if(MR.p3){MR.p3=false;place3D()}}
+async function useSeries(id){MR.sid=id;for(const k in MR.panes){const P=MR.panes[k];P.key='';if(P.tex){P.tex.dispose();P.tex=null;MR.planes[k].material.map=null}MR.dirty.add(k)}
+  $('#mSer').value=id;const v=await loadSeries(id);if(MR.sid!==id)return;
+  if(!MR.cross){const b=new THREE.Box3().union(H.lh.mesh.geometry.boundingBox).union(H.rh.mesh.geometry.boundingBox).getCenter(new THREE.Vector3()).applyMatrix4(M2L);MR.cross=[b.x,b.y,b.z]}
+  setWL(...MR.wl[id]);setCross(MR.cross)}
+let mprFirst=true;
+function setMPR(on){if(on&&mprFirst){mprFirst=false;if(!labelsOn)$('#labTog').click()}MR.on=on;fig.classList.toggle('mpr',on);mprEl.hidden=!on;$('#mriCtl').hidden=!on;mriG.visible=on;
+  for(const b of ['#mprTog','#mprTog2'])$(b).setAttribute('aria-pressed',on);$('#hint').hidden=on;
+  resize();applyClip();lastCK='';if(on){prepSurf();useSeries(MR.sid)}nAcc=0;try{_wbc=null}catch(e){}}
+$('#mSer').innerHTML=MRI_INFO.series.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');
+$('#mSer').addEventListener('change',e=>useSeries(e.target.value));
+$('#mprTog').addEventListener('click',e=>{e.stopPropagation();setMPR(!MR.on)});$('#mprTog2').addEventListener('click',()=>setMPR(!MR.on));
+$('#mLev').addEventListener('input',e=>setWL(+e.target.value,MR.wl[MR.sid][1]));$('#mWid').addEventListener('input',e=>setWL(MR.wl[MR.sid][0],+e.target.value));
+$('#mOut').addEventListener('change',()=>{for(const k in MR.panes)MR.dirty.add(k)});
+$('#m3d').addEventListener('change',()=>{MR.p3=true});
+$('#mClip').addEventListener('change',e=>{MR.clip=e.target.value;$('#mFlip').hidden=MR.clip==='none';MR.p3=true;lastCK='';applyClip()});
+$('#mFlip').addEventListener('click',()=>{MR.flip=!MR.flip;$('#mFlip').setAttribute('aria-pressed',MR.flip);lastCK=''});
+$('#mWL').addEventListener('click',()=>{wlMode=!wlMode;$('#mWL').setAttribute('aria-pressed',wlMode)});
+$('#mReset').addEventListener('click',()=>{for(const k in MR.panes){const P=MR.panes[k];P.zoom=1;P.pu=P.pv=0}const v=vol();if(v){MR.wl[MR.sid]=v.wl0.slice();setWL(...v.wl0)}});
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=search],input[type=number],input:not([type]),textarea,select,[contenteditable=true]'))return;if(e.key==='m'||e.key==='M')setMPR(!MR.on);
+  if(MR.on&&(e.key==='x'||e.key==='X'))$('#mXh').click();if(MR.on&&(e.key==='i'||e.key==='I'))$('#mInv').click();
+  if(MR.on&&vol()&&MR.cross&&!e.target.matches('input,select,textarea')&&['ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key)){e.preventDefault();stepSlice(MR.panes[MR.hov],(e.key==='ArrowUp'||e.key==='PageUp')?1:-1)}});
+new ResizeObserver(()=>{if(MR.on)for(const k in MR.panes)MR.dirty.add(k)}).observe(mprEl);
+// redraw outline colours when labels or colours change
+const _colour=colour;colour=function(){_colour.apply(this,arguments);if(MR&&MR.on)for(const k in MR.panes)MR.dirty.add(k)};
+function ovSync(){$('#ovCtl').hidden=MR.ov==='off';$('#ovA').hidden=MR.ov==='ck'||MR.ov==='mg';$('#ovC').hidden=MR.ov!=='ck';
+  const ids=MRI_INFO.series.map(s=>s.id).filter(i=>i!==MR.sid);if(!ids.includes(MR.osid))MR.osid=ids.includes('mri_ir')?'mri_ir':ids.includes('mri_t1')?'mri_t1':ids[0]||null;
+  $('#mOs').innerHTML=MRI_INFO.series.filter(s=>s.id!==MR.sid).map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');if(MR.osid)$('#mOs').value=MR.osid;
+  if(MR.oinvFor!==MR.osid){MR.oinvFor=MR.osid;MR.oinv=MR.osid==='mri_ir';$('#mOinv').checked=MR.oinv}
+  if(MR.ov!=='off'&&MR.osid){const id=MR.osid;loadSeries(id).then(()=>{if(MR.osid!==id)return;$('#mOl').value=MR.wl[id][0];$('#mOw').value=MR.wl[id][1];MR.wlVer++;for(const k in MR.panes)MR.dirty.add(k)})}
+  MR.wlVer++;for(const k in MR.panes)MR.dirty.add(k)}
+if(MRI_INFO.series.length<2)$('#ovRow').hidden=true;
+$('#mOv').addEventListener('change',e=>{MR.ov=e.target.value;ovSync()});
+$('#mOs').addEventListener('change',e=>{MR.osid=e.target.value;ovSync()});
+$('#mOa').addEventListener('input',e=>{MR.oa=e.target.value/100;$('#mOav').textContent=e.target.value+'%';for(const k in MR.panes)MR.dirty.add(k)});
+$('#mCk').addEventListener('input',e=>{MR.ck=+e.target.value;$('#mCkv').textContent=e.target.value+' mm';for(const k in MR.panes)MR.dirty.add(k)});
+const setOWL=()=>{if(!MR.osid||!MR.wl[MR.osid])return;MR.wl[MR.osid]=[+$('#mOl').value,+$('#mOw').value];MR.wlVer++;for(const k in MR.panes)MR.dirty.add(k)};
+$('#mOl').addEventListener('input',setOWL);$('#mOinv').addEventListener('change',e=>{MR.oinv=e.target.checked;for(const k in MR.panes)MR.dirty.add(k)});$('#mOw').addEventListener('input',setOWL);
+$('#mSer').addEventListener('change',()=>ovSync());
+
+// opt-in naming of the gyrus under the mouse: nearest pial vertex, allowing up to 5 mm into the brain but only 1.5 mm outside the pial surface
+function prepNormals(){if(MR.N)return;prepSurf();MR.N={};const e=M2L.elements;
+  for(const h in H){baseNormals(H[h]);const b=H[h].bn,n=b.length/3,o=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2];o[i*3]=e[0]*x+e[4]*y+e[8]*z;o[i*3+1]=e[1]*x+e[5]*y+e[9]*z;o[i*3+2]=e[2]*x+e[6]*y+e[10]*z}MR.N[h]=o}}
+function gyUnder(p){prepNormals();const S=MR.hash,R=2,a=Math.floor((p[0]-S.lo[0])/S.C),b=Math.floor((p[1]-S.lo[1])/S.C),c=Math.floor((p[2]-S.lo[2])/S.C);let best=null,bd=1e9;
+  for(let x=a-R;x<=a+R;x++)for(let y=b-R;y<=b+R;y++)for(let z=c-R;z<=c+R;z++){if(x<0||y<0||z<0||x>=S.N[0]||y>=S.N[1]||z>=S.N[2])continue;const ci=(x*S.N[1]+y)*S.N[2]+z;
+    for(let q=S.cnt[ci];q<S.cnt[ci+1];q++){const h=S.hs[S.it[q*2]],i=S.it[q*2+1],o=MR.V[h],dx=p[0]-o[i*3],dy=p[1]-o[i*3+1],dz=p[2]-o[i*3+2],d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;best={h,v:i,dx,dy,dz}}}}
+  if(!best)return null;const nn=MR.N[best.h],out=best.dx*nn[best.v*3]+best.dy*nn[best.v*3+1]+best.dz*nn[best.v*3+2]>0,lim=out?1.5:5;
+  if(bd>lim*lim)return null;if(H[best.h].gy[best.v]===MW)return null;return best}
+function mrHover(e,P){if(!$('#mHov').checked||e.pointerType==='touch'||!vol()||!MR.cross)return;const r=P.cv.getBoundingClientRect(),G=geom(P),u=G.U(e.clientX-r.left),q=G.Vv(e.clientY-r.top),p=MR.cross.slice();
+  for(let a=0;a<3;a++){if(P.V.r[a])p[a]=u*P.V.r[a];if(P.V.d[a])p[a]=q*P.V.d[a]}
+  const g=gyUnder(p);if(g&&$('#vis-'+g.h).checked)showTagAt(e,gyName(g));else $('#pick').hidden=true}
+$('#mHov').addEventListener('change',e=>{if(!e.target.checked)$('#pick').hidden=true});
+$('#mXh').addEventListener('change',e=>{MR.xh=e.target.checked;for(const k in MR.panes)MR.dirty.add(k)});
+$('#mInv').addEventListener('change',e=>{MR.inv=e.target.checked;for(const k in MR.panes)MR.dirty.add(k)});
+function mprFromVertex(h,v){prepSurf();const o=MR.V[h];setCross([o[v*3],o[v*3+1],o[v*3+2]])}
+
+// ---------- collapsible panel sections (open/closed remembered on this device)
+(function(){let st={};try{st=JSON.parse(localStorage.getItem('brain-ui-open')||'{}')}catch(e){}
+  const defOpen={'Hemispheres':1,'Sylvian fissure':1,'MRI':1,'Light source':1};
+  document.querySelectorAll('aside section').forEach(sec=>{const h=sec.querySelector(':scope>h3');if(!h)return;const name=h.textContent.trim();
+    const body=document.createElement('div');body.className='sbody';while(h.nextSibling)body.appendChild(h.nextSibling);sec.appendChild(body);
+    const btn=document.createElement('button');btn.type='button';btn.className='shead';btn.innerHTML='<span></span><span class="chev" aria-hidden="true">▾</span>';btn.firstChild.textContent=name;h.textContent='';h.appendChild(btn);
+    const open=name in st?!!st[name]:!!defOpen[name];sec.classList.toggle('closed',!open);btn.setAttribute('aria-expanded',open);
+    btn.addEventListener('click',()=>{const closed=sec.classList.toggle('closed');btn.setAttribute('aria-expanded',!closed);st[name]=!closed;try{localStorage.setItem('brain-ui-open',JSON.stringify(st))}catch(e){}})})})();
+
+// ---------- performance warnings for the heavier modes
+let toastT=null;function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},5000)}
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.r==='cine')toast('Cinematic mode renders progressively and can slow things down, especially on laptops and phones.')});
+$('#detail').addEventListener('change',e=>{if(e.target.checked)toast('Pial texture and vessels add shading work and may make the view less smooth on slower devices.')});
+
+// ---------- grab and deform: pull a gyrus; it springs back with a wobble, or stays put
+const DF={on:false,mode:'spring',pokes:[],t:0,grab:null};
+function dfEnsure(G){const a=G.mesh.geometry.attributes.position.array;if(!G.pre||G.pre.length!==a.length)G.pre=Float32Array.from(a);if(!G.dfz)G.dfz=new Float32Array(a.length)}
+function dfApply(h,noNormals){const G=H[h],a=G.mesh.geometry.attributes.position.array,pr=G.pre,z=G.dfz,ps=DF.pokes.filter(p=>p.h===h);
+  for(const p of ps)for(const L of [p.idx,p.nidx])if(L)for(const j of L){a[j*3]=pr[j*3]+z[j*3];a[j*3+1]=pr[j*3+1]+z[j*3+1];a[j*3+2]=pr[j*3+2]+z[j*3+2]}
+  for(const p of ps){if(p.F){const F=p.F,sc=p.s;for(let q=0;q<p.idx.length;q++){const j=p.idx[q];a[j*3]+=sc*F[q*3];a[j*3+1]+=sc*F[q*3+1];a[j*3+2]+=sc*F[q*3+2]}continue}
+    const A=p.A;for(let q=0;q<p.idx.length;q++){const j=p.idx[q],w=p.w[q];a[j*3]+=w*A.x;a[j*3+1]+=w*A.y;a[j*3+2]+=w*A.z}
+    if(p.nidx){const PV=dfPushes(p);for(let q=0;q<p.nidx.length;q++){const j=p.nidx[q];a[j*3]+=PV[q*3];a[j*3+1]+=PV[q*3+1];a[j*3+2]+=PV[q*3+2]}}}
+  const pa=G.mesh.geometry.attributes.position;pa.needsUpdate=true;if(!noNormals)G.mesh.geometry.computeVertexNormals();nAcc=0}
+function dfWeights(G,v,sig){const a=G.mesh.geometry.attributes.position.array,n=G.gy.length,cx=a[v*3],cy=a[v*3+1],cz=a[v*3+2],lim=(3*sig)**2,g=G.gy[v];
+  const cand=[],d2s=[];for(let i=0;i<n;i++){const d=(a[i*3]-cx)**2+(a[i*3+1]-cy)**2+(a[i*3+2]-cz)**2;if(d<lim){cand.push(i);d2s.push(d)}}
+  // the grabbed gyrus only: a mask lightly smoothed along the surface so its fundus edge blends
+  const A=nbrs(G),m=new Float32Array(n),m2=new Float32Array(n);for(const i of cand)m[i]=G.gy[i]===g?1:0;
+  for(let it=0;it<8;it++){for(const i of cand){let s=m[i],c=1;for(let k=A.off[i];k<A.off[i+1];k++){s+=m[A.lst[k]];c++}m2[i]=s/c}for(const i of cand)m[i]=G.gy[i]===g?m2[i]:0}
+  for(const i of cand)m[i]=m[i]*m[i]*(3-2*m[i]);
+  const idx=[],w=[],wOf=new Map();cand.forEach((i,q)=>{const ww=Math.exp(-d2s[q]/(2*sig*sig))*m[i];if(ww>.002){idx.push(i);w.push(ww);wOf.set(i,ww)}});
+  // neighbours across the sulcus: nearest grabbed vertex via a fast grid flood (no per-vertex searches), and the gap to it
+  const RS=Math.min(16,1.1*sig+3),C=1.5;let lx=1e9,ly=1e9,lz=1e9,hx=-1e9,hy=-1e9,hz=-1e9;
+  for(const i of cand){const x=a[i*3],y=a[i*3+1],z=a[i*3+2];if(x<lx)lx=x;if(y<ly)ly=y;if(z<lz)lz=z;if(x>hx)hx=x;if(y>hy)hy=y;if(z>hz)hz=z}
+  lx-=C;ly-=C;lz-=C;const NX=Math.ceil((hx-lx)/C)+2,NY=Math.ceil((hy-ly)/C)+2,NZ=Math.ceil((hz-lz)/C)+2,NXY=NX*NY;
+  const cellOf=i=>Math.floor((a[i*3]-lx)/C)+NX*(Math.floor((a[i*3+1]-ly)/C)+NY*Math.floor((a[i*3+2]-lz)/C));
+  const grid=new Int32Array(NX*NY*NZ).fill(-1),dist=new Uint8Array(NX*NY*NZ),Q=new Int32Array(NX*NY*NZ);let qh=0,qt=0;
+  for(const i of idx){if(wOf.get(i)<.02)continue;const c=cellOf(i);if(grid[c]<0){grid[c]=i;Q[qt++]=c}}
+  const maxStep=Math.ceil(RS/C)+1;
+  while(qh<qt){const c=Q[qh++],dd=dist[c];if(dd>=maxStep)continue;const x=c%NX,y=((c/NX)|0)%NY,z=(c/NXY)|0;
+    for(const [ok,nc] of [[x>0,c-1],[x<NX-1,c+1],[y>0,c-NX],[y<NY-1,c+NX],[z>0,c-NXY],[z<NZ-1,c+NXY]])if(ok&&grid[nc]<0){grid[nc]=grid[c];dist[nc]=dd+1;Q[qt++]=nc}}
+  const nidx=[],ny=[],nn=[],gap=[];baseNormals(G);const bn=G.bn;
+  for(const j of cand){if(m[j]>.5)continue;const best=grid[cellOf(j)];if(best<0)continue;const x=a[j*3],y=a[j*3+1],z=a[j*3+2];
+    const d=Math.hypot(x-a[best*3],y-a[best*3+1],z-a[best*3+2])||1e-3;if(d>RS)continue;const ux=(x-a[best*3])/d,uy=(y-a[best*3+1])/d,uz=(z-a[best*3+2])/d;
+    const facing=-(bn[j*3]*ux+bn[j*3+1]*uy+bn[j*3+2]*uz)>=.35;nidx.push(j);ny.push(wOf.get(best));nn.push(ux,uy,uz);gap.push(facing?d:Infinity)}
+  // local adjacency among the tracked neighbours, for smoothing the push into one sheet
+  const loc=new Map();nidx.forEach((j,q)=>loc.set(j,q));const noff=new Int32Array(nidx.length+1),nl=[];
+  nidx.forEach((j,q)=>{for(let k=A.off[j];k<A.off[j+1];k++){const r=loc.get(A.lst[k]);if(r!==undefined)nl.push(r)}noff[q+1]=nl.length});
+  return {idx:Int32Array.from(idx),w:Float32Array.from(w),nidx:Int32Array.from(nidx),ny:Float32Array.from(ny),nn:Float32Array.from(nn),gap:Float32Array.from(gap),noff,nl:Int32Array.from(nl)}}
+// push on a neighbour: how far the grabbed bank has advanced toward it, minus the sulcal gap (kept 0.3 mm apart)
+function dfPushes(P){const n=P.nidx.length,c0=new Float32Array(n),v=new Float32Array(n*3),t=new Float32Array(n*3),nn=P.nn;
+  for(let q=0;q<n;q++){const p=dfPush(P,q);c0[q]=p;v[q*3]=p*nn[q*3];v[q*3+1]=p*nn[q*3+1];v[q*3+2]=p*nn[q*3+2]}
+  // smooth the push as a vector field (directions stay coherent), never letting a contact point fall short of what it needs
+  for(let it=0;it<6;it++){for(let q=0;q<n;q++){let sx=v[q*3],sy=v[q*3+1],sz=v[q*3+2],c=1;for(let k=P.noff[q];k<P.noff[q+1];k++){const r=P.nl[k]*3;sx+=v[r];sy+=v[r+1];sz+=v[r+2];c++}
+      sx/=c;sy/=c;sz/=c;const need=c0[q]-(sx*nn[q*3]+sy*nn[q*3+1]+sz*nn[q*3+2]);if(need>0){sx+=need*nn[q*3];sy+=need*nn[q*3+1];sz+=need*nn[q*3+2]}t[q*3]=sx;t[q*3+1]=sy;t[q*3+2]=sz}v.set(t)}
+  return v}
+function dfPush(P,q){const g=P.gap[q];if(g===Infinity)return 0;const A=P.A,o=q*3,ad=P.ny[q]*(A.x*P.nn[o]+A.y*P.nn[o+1]+A.z*P.nn[o+2]),sft=.6,e=g-.3;
+  const sp=x=>x>20*sft?x:sft*Math.log1p(Math.exp(x/sft));return Math.max(0,sp(ad-e)-sp(-e))}
+const _pl=new THREE.Plane(),_hit=new THREE.Vector3(),_rc=new THREE.Raycaster(),_nd=new THREE.Vector2();
+function dfRay(e){const r=cv.getBoundingClientRect();_nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_rc.setFromCamera(_nd,camera);return _rc.ray}
+cv.addEventListener('pointerdown',e=>{if(!DF.on||e.button!==0||editing)return;const p=pick(e);if(!p)return;
+  e.stopImmediatePropagation();e.preventDefault();$('#pick').hidden=true;const G=H[p.h];dfEnsure(G);const sig=+$('#dfSize').value,W=dfWeights(G,p.v,sig);
+  const wp=G.mesh.localToWorld(p.lp.clone()),n=new THREE.Vector3();camera.getWorldDirection(n);_pl.setFromNormalAndCoplanarPoint(n,wp);
+  const poke={h:p.h,idx:W.idx,w:W.w,nidx:W.nidx,ny:W.ny,nn:W.nn,gap:W.gap,noff:W.noff,nl:W.nl,A:new THREE.Vector3(),V:new THREE.Vector3(),drag:true,g0:p.lp.clone(),max:1.1*sig};DF.pokes.push(poke);DF.grab=poke;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.style.cursor='grabbing'},{capture:true});
+cv.addEventListener('pointermove',e=>{const P=DF.grab;if(!P)return;e.stopImmediatePropagation();if(!dfRay(e).intersectPlane(_pl,_hit))return;
+  const L=H[P.h].mesh.worldToLocal(_hit.clone()).sub(P.g0),l=L.length();if(l>0)L.setLength(P.max*Math.tanh(.8*l/P.max));P.A.copy(L);dfApply(P.h)},{capture:true});
+cv.addEventListener('pointerup',e=>{const P=DF.grab;if(!P)return;e.stopImmediatePropagation();DF.grab=null;P.drag=false;cv.style.cursor=DF.on?'grab':'';
+  if(DF.mode==='freeze'){const z=H[P.h].dfz;for(let q=0;q<P.idx.length;q++){const j=P.idx[q],w=P.w[q];z[j*3]+=w*P.A.x;z[j*3+1]+=w*P.A.y;z[j*3+2]+=w*P.A.z}
+    const PV=dfPushes(P);for(let q=0;q<P.nidx.length;q++){const j=P.nidx[q];z[j*3]+=PV[q*3];z[j*3+1]+=PV[q*3+1];z[j*3+2]+=PV[q*3+2]}DF.pokes.splice(DF.pokes.indexOf(P),1);dfApply(P.h)}
+  else P.V.set(0,0,0)},{capture:true});
+function dfFrame(){const now=performance.now(),dt=Math.min(.033,(now-(DF.t||now))/1000);DF.t=now;if(!DF.pokes.length)return;
+  const k=(2*Math.PI*2.4)**2,zeta=.7-.65*(+$('#dfWob').value/100),c=2*zeta*Math.sqrt(k),hs=new Set();
+  for(const P of DF.pokes.slice()){if(P.drag)continue;
+    if(P.F){const steps=4,h=dt/steps;for(let s=0;s<steps;s++){P.sv+=(-k*P.s-c*P.sv)*h;P.s+=P.sv*h}hs.add(P.h);if(Math.abs(P.s)<.002&&Math.abs(P.sv)<.01){P.s=0;dfApply(P.h);DF.pokes.splice(DF.pokes.indexOf(P),1)}continue}
+    const steps=4,h=dt/steps;for(let s=0;s<steps;s++){P.V.x+=(-k*P.A.x-c*P.V.x)*h;P.V.y+=(-k*P.A.y-c*P.V.y)*h;P.V.z+=(-k*P.A.z-c*P.V.z)*h;P.A.addScaledVector(P.V,h)}
+    hs.add(P.h);if(P.A.length()<.01&&P.V.length()<.05){P.A.set(0,0,0);dfApply(P.h);DF.pokes.splice(DF.pokes.indexOf(P),1)}}
+  for(const h of hs)dfApply(h)}
+function setDF(on){DF.on=on;if(on)setTimeout(()=>{for(const h in H){try{nbrs(H[h]);baseNormals(H[h]);dfEnsure(H[h])}catch(e){}}},0);$('#dfOn').checked=on;$('#dfCtl').hidden=!on;cv.style.cursor=on?'grab':'';if(on)$('#pick').hidden=true}
+$('#dfOn').addEventListener('change',e=>setDF(e.target.checked));
+seg('#dfMode','d',v=>{DF.mode=v;if(v!=='spring')return;
+  // release the frozen shape: it bounces back from wherever it is now
+  for(const h in H){const G=H[h],z=G.dfz;if(!z)continue;const idx=[];for(let i=0;i<z.length/3;i++)if(z[i*3]||z[i*3+1]||z[i*3+2])idx.push(i);if(!idx.length)continue;
+    const F=new Float32Array(idx.length*3);idx.forEach((j,q)=>{F[q*3]=z[j*3];F[q*3+1]=z[j*3+1];F[q*3+2]=z[j*3+2]});z.fill(0);
+    DF.pokes.push({h,idx:Int32Array.from(idx),F,s:1,sv:0,drag:false});dfApply(h)}});
+$('#dfSize').addEventListener('input',e=>{$('#dfSv').textContent=e.target.value+' mm'});
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=search],input[type=number],input:not([type]),textarea,select,[contenteditable=true]'))return;if(e.key==='g'||e.key==='G')setDF(!DF.on)});
+
+// ---------- resizable side panel
+(function(){const main=document.querySelector('main'),sp=$('#split');let w0=null;try{w0=+localStorage.getItem('brain-side')||null}catch(e){}
+  const setW=w=>{const mw=main.clientWidth;w=Math.max(240,Math.min(mw-320,w));main.style.setProperty('--side',w+'px');try{localStorage.setItem('brain-side',w)}catch(e){}};
+  if(w0)main.style.setProperty('--side',w0+'px');let drag=false;
+  sp.addEventListener('pointerdown',e=>{drag=true;sp.classList.add('drag');sp.setPointerCapture(e.pointerId);e.preventDefault()});
+  sp.addEventListener('pointermove',e=>{if(!drag)return;const r=main.getBoundingClientRect(),pad=parseFloat(getComputedStyle(main).paddingRight)||0;setW(r.right-pad-e.clientX-5)});
+  const end=()=>{drag=false;sp.classList.remove('drag')};sp.addEventListener('pointerup',end);sp.addEventListener('pointercancel',end);
+  sp.addEventListener('dblclick',()=>{main.style.removeProperty('--side');try{localStorage.removeItem('brain-side')}catch(e){}});
+  sp.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const cur=document.querySelector('aside').getBoundingClientRect().width;setW(cur+(e.key==='ArrowLeft'?24:-24))})})();
 }
 </script>
 </body>
