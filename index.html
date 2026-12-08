@@ -30,6 +30,13 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;ov
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;max-width:min(460px,calc(100% - 24px));background:var(--ink);color:var(--panel);border-radius:9px;padding:8px 14px;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
 details.sub{margin:8px 0 2px;border:1px solid var(--line);border-radius:9px;padding:0 10px}details.sub>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--mute);min-height:34px}
 details.sub>summary::-webkit-details-marker{display:none}details.sub>summary::after{content:'▸';font-size:11px;transition:transform .15s}details.sub[open]>summary::after{transform:rotate(90deg)}details.sub[open]{padding-bottom:8px}
+#quiz{padding:4px 0 12px}aside.quizmode>:not(#quiz){display:none!important}#quiz .qzHead{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}#quiz .qzHead h3{margin:0}
+#quiz .qzTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#qzTier button{min-width:30px;padding:2px 8px}#qzOpts{grid-template-columns:1fr}#quiz .qzTop .seg{margin:0}#qzClose{margin-left:auto;min-height:32px;padding:2px 10px}
+#qzPrompt{font-weight:800;font-size:16px;margin:10px 0 8px}#qzOpts{display:grid;gap:6px}#qzOpts button{text-align:left;min-height:38px;display:flex;gap:10px;align-items:center}
+#qzOpts .k{font-size:11px;font-weight:800;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+#qzOpts button.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}#qzOpts button.no{background:#c0392b;color:#fff;border-color:#c0392b}#qzOpts button:disabled{opacity:1}
+#qzFb{margin:8px 0 0;font-weight:700;min-height:1.2em}#qzFb.ok{color:#2e8b57}#qzFb.no{color:#c0392b}
+#quiz .qzBot{display:flex;gap:8px;align-items:center;margin-top:8px}#qzScore{margin-right:auto;font-size:13px;color:var(--mute);font-weight:700}
 section{border-bottom:1px solid var(--line);padding:12px 0}
 .shead{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;color:var(--mute);font-weight:600;font-size:13px}
 .shead:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}.shead .chev{transition:transform .15s;font-size:11px}
@@ -93,11 +100,19 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <button id="spin" aria-pressed="false">Spin</button>
       <label id="sylQuick" title="Insula and circular sulcus stay fixed; the opercula stretch away elastically without tearing" style="display:flex;align-items:center;gap:8px;flex:1 1 210px;min-width:190px;white-space:nowrap;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600">Sylvian spread<input type="range" id="spreadQ" min="0" max="100" value="0" aria-label="Sylvian spread" style="flex:1;min-width:80px;min-height:32px"></label>
       <label id="expQuick" style="display:flex;align-items:center;gap:8px;flex:1 1 210px;min-width:190px;white-space:nowrap;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600">Explode<input type="range" id="explodeQ" min="0" max="100" value="0" aria-label="Explode lobes then gyri" style="flex:1;min-width:80px;min-height:32px"></label>
-      <button id="mprTog" aria-pressed="false" style="margin-left:auto;font-weight:800">MRI</button><button id="labTog" aria-pressed="false" style="font-weight:800">Colour labels</button>
+      <button id="quizTog" aria-pressed="false" style="font-weight:800">Quiz</button><button id="mprTog" aria-pressed="false" style="margin-left:auto;font-weight:800">MRI</button><button id="labTog" aria-pressed="false" style="font-weight:800">Colour labels</button>
     </div>
-    <div id="hint" hidden>Keys 1–6 jump to views · L colour labels · M MRI · G grab mode · X crosshairs · I invert · click the brain to name a gyrus</div>
+    <div id="hint" hidden>Keys 1–6 jump to views · Q quiz · L colour labels · M MRI · G grab mode · X crosshairs · I invert · click the brain to name a gyrus</div>
     <div id="pick" hidden></div>
     <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="quiz" hidden role="dialog" aria-label="Quiz">
+      <div class="qzHead"><h3>Quiz</h3><button id="qzClose" aria-label="Close quiz">✕ Close</button></div>
+      <div class="qzTop"><div class="seg" id="qzTier" role="group" aria-label="Difficulty"><button data-l="1" aria-pressed="false" title="Beginner">1</button><button data-l="2" aria-pressed="false" title="Novice">2</button><button data-l="3" aria-pressed="true" title="Intermediate">3</button><button data-l="4" aria-pressed="false" title="Advanced">4</button><button data-l="5" aria-pressed="false" title="Expert">5</button></div><span id="qzTierName" class="note" style="margin:0">Intermediate</span>
+        <div class="seg" id="qzType"><button data-t="name" aria-pressed="true">Name it</button><button data-t="find" aria-pressed="false">Find it</button></div>
+      </div>
+      <p id="qzPrompt"></p><div id="qzOpts"></div><p id="qzFb" aria-live="polite"></p>
+      <div class="qzBot"><span id="qzScore"></span><button id="qzSkip">Skip</button><button id="qzNext" hidden>Next (Enter)</button></div>
+    </div>
     <div id="mpr" hidden data-max=""><div class="ph"><div id="mprInfo"></div></div><div class="pane" data-k="ax"><canvas></canvas></div><div class="pane" data-k="cor"><canvas></canvas></div><div class="pane" data-k="sag"><canvas></canvas></div></div>
     <div id="busy">Loading hemispheres…</div>
   </div>
@@ -116,6 +131,8 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       </div>
       <div class="opac" hidden><span>Opacity</span><span>L</span><input type="range" id="op-lh" min="10" max="100" value="100" aria-label="Left opacity"><span>R</span><input type="range" id="op-rh" min="10" max="100" value="100" aria-label="Right opacity"></div>
       <div class="row"><input type="checkbox" id="eyesOn"><label for="eyesOn">Globes</label></div>
+      
+      <div class="row"><input type="checkbox" id="cblOn"><label for="cblOn">Cerebellum and brainstem <span style="font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 4px">BETA</span></label></div>
       <div class="row"><input type="checkbox" id="optOn"><label for="optOn">Optic nerves, chiasm and tracts <span style="font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 4px">BETA</span></label></div>
       <div class="row" id="ahhRow" hidden style="margin-left:26px"><input type="checkbox" id="ahh"><label for="ahh">Ahh stop!</label></div>
       <div class="lab"><span>Pull hemispheres apart</span><span id="gapv">0 mm</span></div>
@@ -386,6 +403,7 @@ controls.addEventListener('change',()=>{nAcc=0});
 // ---------- gyri
 const GYD={"gyri": [["Superior frontal gyrus", "Frontal"], ["Middle frontal gyrus", "Frontal"], ["Frontal pole", "Frontal"], ["Precentral gyrus", "Frontal"], ["IFG, pars opercularis", "Frontal"], ["IFG, pars triangularis", "Frontal"], ["IFG, pars orbitalis", "Frontal"], ["Orbital gyri", "Frontal"], ["Gyrus rectus", "Frontal"], ["Paracentral lobule", "Frontal"], ["Postcentral gyrus", "Parietal"], ["Superior parietal lobule", "Parietal"], ["Supramarginal gyrus", "Parietal"], ["Angular gyrus", "Parietal"], ["Precuneus", "Parietal"], ["Superior temporal gyrus", "Temporal"], ["Transverse temporal (Heschl's) gyrus", "Temporal"], ["Middle temporal gyrus", "Temporal"], ["Inferior temporal gyrus", "Temporal"], ["Temporal pole", "Temporal"], ["Fusiform gyrus", "Temporal"], ["Parahippocampal gyrus and uncus", "Limbic"], ["Cingulate gyrus", "Limbic"], ["Isthmus of cingulate", "Limbic"], ["Lateral occipital gyri", "Occipital"], ["Cuneus", "Occipital"], ["Lingual gyrus", "Occipital"], ["Insula, short gyri", "Insula"], ["Insula, long gyri", "Insula"], ["Circular sulcus of insula", "Insula"], ["Medial wall (non-cortical cut)", "Other"]], "p2g": {"lh": [19, 21, 11, 13, 18, 12, 20, 1, 4, 17, 3, 10, 7, 11, 18, 19, 15, 2, 6, 25, 24, 5, 19, 11, 25, 8, 15, 17, 20, 3, 10, 1, 21, 24, 16, 17, 0, 12, 14, 1, 29, 21, 0, 18, 3, 14, 24, 0, 0, 3, 17, 7, 24, 7, 24, 1, 7, 22, 7, 18, 10, 9, 26, 27, 20, 11, 0, 14, 24, 30, 17, 26, 23, 11, 24, 11, 25, 1, 0, 22, 15, 0, 5, 26, 0, 24, 10, 25, 20, 21, 26, 20, 20, 22, 24, 14, 14, 30, 0, 22, 30, 7, 30, 9, 28, 30, 30], "rh": [19, 12, 17, 1, 4, 1, 12, 15, 2, 0, 29, 5, 6, 13, 11, 3, 7, 20, 0, 24, 11, 21, 17, 15, 0, 0, 9, 11, 7, 10, 3, 18, 25, 2, 30, 0, 7, 17, 14, 11, 1, 19, 0, 7, 15, 25, 14, 11, 0, 3, 9, 10, 11, 25, 17, 18, 1, 23, 1, 26, 27, 14, 24, 24, 1, 24, 17, 1, 10, 18, 11, 17, 24, 17, 25, 7, 24, 0, 11, 3, 26, 18, 24, 0, 24, 24, 3, 25, 22, 29, 26, 24, 14, 20, 26, 20, 3, 26, 26, 20, 20, 22, 22, 0, 24, 22, 22, 22, 30, 7, 30, 14, 0, 0, 30, 28, 30, 30]}};
 const GN=GYD.gyri.map(g=>g[0]),GL=GYD.gyri.map(g=>g[1]);
+const ISTH=GN.indexOf('Isthmus of cingulate'),CING=GN.indexOf('Cingulate gyrus');   // the isthmus is merged into the cingulate gyrus
 const LOBES=['Frontal','Parietal','Temporal','Occipital','Limbic','Insula','Other'];
 const LHUE={Frontal:205,Parietal:42,Temporal:135,Occipital:275,Limbic:330,Insula:12,Other:0};
 const GCOL=GN.map((n,i)=>{const lb=GL[i],same=GN.map((_,j)=>j).filter(j=>GL[j]===lb),k=same.indexOf(i),m=same.length;
@@ -393,7 +411,7 @@ const GCOL=GN.map((n,i)=>{const lb=GL[i],same=GN.map((_,j)=>j).filter(j=>GL[j]==
   return new THREE.Color().setHSL(((LHUE[lb]+(k-(m-1)/2)*14)%360+360)%360/360,.55+.2*(k%2),.42+.28*(k/Math.max(1,m-1)))});
 let scheme='gyri';const LCOL={Frontal:'#3f86d6',Parietal:'#e3a52b',Temporal:'#3fae5a',Occipital:'#8e5cc9',Limbic:'#d65a8f',Insula:'#e0603e',Other:'#bdb7ae'};
 const colOf=g=>scheme==='lobes'?new THREE.Color(LCOL[GL[g]]||'#bdb7ae'):(GCOL[g]||GCOL[MW]);
-let selG=-1,labelsOn=false;const hiddenG=new Set();const MW=GN.indexOf('Medial wall (non-cortical cut)');
+let selG=-1,selL=-1,selSet=null,hlStrong=false,qHL=null,labelsOn=false;const hiddenG=new Set();const MW=GN.indexOf('Medial wall (non-cortical cut)');
 const KEY='brain-gyri-v4';
 // ---------- load packed meshes: uint16 positions | uint32 indices | uint8 depth | uint8 curvature
 const META={"lh": {"nv": 149275, "nf": 298546, "lo": [-68.02251434326172, -104.94805908203125, -15.579092025756836], "hi": [1.3470462560653687, 73.40009307861328, 93.36157989501953], "depthMax": 30.35, "vol": 540495.2699589212, "area": 103238.53720967591}, "rh": {"nv": 152399, "nf": 304798, "lo": [-3.9736011028289795, -106.59630584716797, -14.665343284606934], "hi": [68.08154296875, 74.75875091552734, 93.19998931884766], "depthMax": 29.98, "vol": 544905.4274268806, "area": 105475.87238890282}};
@@ -424,6 +442,7 @@ async function load(){
     if(!(window.SEG&&SEG[h]))await addScript('data/'+h+'_seg.js?v=21');
     const nv=H[h].m.nv,bin=atob(SEG[h]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);delete SEG[h];
     const patch=u8.slice(0,nv),draft=u8.slice(nv,2*nv),Di=new Int16Array(u8.slice(2*nv,2*nv+nv*6).buffer),painted=u8.length>=8*nv+nv?u8.slice(8*nv,9*nv):null,D=new Float32Array(nv*3);for(let i=0;i<nv*3;i++)D[i]=Di[i]/100;
+    for(const L of [draft,painted])if(L)for(let i=0;i<L.length;i++)if(L[i]===ISTH)L[i]=CING;
     const g=H[h].mesh.geometry;
     Object.assign(H[h],{patch,D,draft,clean:draft.slice(),painted,gy:draft.slice(),base:g.attributes.position.array.slice(),idx0:g.index.array.slice()});
   }
@@ -439,6 +458,7 @@ load().catch(e=>fail(e.message));
 // ---------- vertex colours from shading mode
 function colour(){
   const k=+$('#contrast').value/100,wmOn=$('#wmOn').checked,wc=new THREE.Color($('#col-wm').value);if(cine)wc.convertSRGBToLinear();
+  const HLc=qHL?qHL.clone():null,SG=HLc?HLc.clone():new THREE.Color('#f2b33d'),SH=HLc?new THREE.Color().setHSL((qHL.getHSL({}).h+.5)%1,.8,.6):new THREE.Color('#4fd0e0');if(cine){SG.convertSRGBToLinear();SH.convertSRGBToLinear();if(HLc)HLc.convertSRGBToLinear()}
   for(const h in H){
     const LC=GN.map((_,g)=>colOf(g));const {mesh,depth,curv}=H[h],base=new THREE.Color($('#col-'+h).value);if(cine)base.convertSRGBToLinear();const _=0,a=mesh.geometry.attributes.color,arr=a.array;
     for(let i=0;i<depth.length;i++){
@@ -450,8 +470,13 @@ function colour(){
       if(H[h].gy){const g=H[h].gy[i];
         if(isWM){cr=wc.r;cg=wc.g;cb=wc.b;f=1-.6*(1-f)}
         else if(shade==='gyri'||labelsOn){const gc=LC[g];cr=gc.r;cg=gc.g;cb=gc.b;if(cine){cr=cr*cr;cg=cg*cg;cb=cb*cb}const mm=depth[i]/255*H[h].m.depthMax;f=1-k*.45*Math.min(1,Math.max(0,(mm-1)/9))}
-        if(selG>=0&&g!==selG){const l=(cr+cg+cb)/3;cr=l*.55;cg=l*.55;cb=l*.55}
-        else if(selG>=0&&shade!=='gyri'&&!labelsOn){const gc=LC[g];cr=cr*.5+gc.r*.5;cg=cg*.5+gc.g*.5;cb=cb*.5+gc.b*.5}}
+        if((selG>=0&&g!==selG)||(selL>=0&&LOBE_OF[g]!==selL)||(selSet&&!selSet.has(g))){const l=(cr+cg+cb)/3;cr=l*.55;cg=l*.55;cb=l*.55}
+        else if(selSet&&!labelsOn){const gc=HLc||LC[selSet.values().next().value];cr=cr*.15+gc.r*.85;cg=cg*.15+gc.g*.85;cb=cb*.15+gc.b*.85}
+        else if(selL>=0&&!labelsOn){const gc=HLc?HLc.clone():new THREE.Color(LCOL[GL[g]]);if(cine&&!HLc)gc.convertSRGBToLinear();cr=cr*.4+gc.r*.6;cg=cg*.4+gc.g*.6;cb=cb*.4+gc.b*.6}
+        else if(selG>=0&&shade!=='gyri'&&!labelsOn){const gc=HLc||LC[g],w=hlStrong?.85:.5;cr=cr*(1-w)+gc.r*w;cg=cg*(1-w)+gc.g*w;cb=cb*(1-w)+gc.b*w}}
+      if((selS>=0||hovS>=0)&&H[h].sul){const sv=H[h].sul[i]-1;
+        if(selS>=0){if(sv===selS){cr=SG.r;cg=SG.g;cb=SG.b}else{const l=(cr+cg+cb)/3;cr=cg=cb=l*.55}}
+        if(hovS>=0&&h===hovH&&sv===hovS){cr=SH.r;cg=SH.g;cb=SH.b}}
       arr[i*3]=cr*f;arr[i*3+1]=cg*f;arr[i*3+2]=cb*f;
     }
     a.needsUpdate=true;
@@ -658,7 +683,7 @@ $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').val
 function rebuildIndex(){labVer++;idxKey='';const ex=+$('#explode').value/100;if(ex>0){applySpread();return}explodeIndex(0)}
 function lobeVis(){explodeIndex(+$('#explode').value/100);buildList();$('#showAllL').hidden=!hiddenL.size}
 function buildList(){
-  $('#gylist').innerHTML=LOBES.map(lb=>{const ids=GN.map((_,i)=>i).filter(i=>GL[i]===lb);if(!ids.length)return'';
+  $('#gylist').innerHTML=LOBES.map(lb=>{const ids=GN.map((_,i)=>i).filter(i=>GL[i]===lb&&i!==ISTH);if(!ids.length)return'';
     const li=LOBES.indexOf(lb),hid=hiddenL.has(li),solo=hiddenL.size===LOBES.length-1&&!hid;
     return '<details class="lobe'+(hid?' off':'')+'" '+(lb==='Insula'?'open':'')+'><summary><span class="ln">'+(lb==='Other'?'Cut surface':lb+(lb==='Insula'?'':' lobe'))+' ('+ids.length+')</span><span class="lb"><button data-lh="'+li+'" aria-pressed="'+hid+'">'+(hid?'Show':'Hide')+'</button><button data-ls="'+li+'" aria-pressed="'+solo+'">Isolate</button></span></summary>'+
     ids.map(i=>'<div class="gy"><span class="sw" style="background:#'+colOf(i).getHexString()+'"></span><button data-g="'+i+'" aria-pressed="'+(selG===i)+'">'+GN[i]+'</button></div>').join('')+'</details>'}).join('');
@@ -766,7 +791,7 @@ $('#col-wm').addEventListener('input',colour);$('#wmOn').addEventListener('chang
 $('#book').addEventListener('input',arrange);$('#book').addEventListener('dblclick',e=>{e.target.value=0;arrange()});
 $('#gap').addEventListener('input',arrange);
 
-$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='labTog'||b.id==='mprTog')return;
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='labTog'||b.id==='mprTog'||b.id==='quizTog')return;
   if(b.id==='spin'){spin=!spin;b.setAttribute('aria-pressed',spin);if(!spin){root.rotation.z=0;arrange()}return}
   spin=false;$('#spin').setAttribute('aria-pressed',false);root.rotation.z=0;
   if(b.dataset.v!=='ML'&&b.dataset.v!=='MR'){$('#vis-lh').checked=true;$('#vis-rh').checked=true}
@@ -1180,6 +1205,207 @@ function optFrame(){if(!OPTG.visible)return;for(const k in OPT2.n){const N=OPT2.
   const key=d.x.toFixed(2)+','+d.y.toFixed(2)+','+d.z.toFixed(2);if(key===N.key)continue;N.key=key;
   const Q=N.P.map((p,i)=>{const w=Math.pow(1-N.s[i]/N.L,2);return p.clone().addScaledVector(d,w)});
   N.m.geometry.dispose();N.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Q),Q.length*3,1.9,16,false);nAcc=0}}
+
+// ---------- skin (private copy only): surface from the full MPRAGE, with eye openings so the globes show through
+let SKINM=null,skinLoading=false;
+async function setSkin(on){if(on&&!SKINM){if(skinLoading)return;skinLoading=true;try{if(!window.SKIN)await addScript('data/skin.js');
+    const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+    const qv=new Int16Array(dec(SKIN.v)),pos=new Float32Array(qv.length);for(let i=0;i<qv.length;i++)pos[i]=qv[i]/50;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(dec(SKIN.f)),1));g.computeVertexNormals();
+    SKINM=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xe6b49b,roughness:.62,metalness:0}));SKINM.userData.name='Skin';inner.add(SKINM);try{buildHair(g)}catch(e){console.warn('hair',e)}}finally{skinLoading=false}}
+  if(SKINM){SKINM.visible=on;skinLook()}
+  if(on&&!$('#eyesOn').checked){$('#eyesOn').checked=true;setEyes(true);$('#ahhRow').hidden=EYES.looks<2}
+  $('#skinSee').closest('.row').hidden=!on;_wbc=null;nAcc=0}
+function skinLook(){if(!SKINM)return;if(HAIR)HAIR.visible=$('#hairOn').checked&&!$('#skinSee').checked;const see=$('#skinSee').checked,m=SKINM.material;m.transparent=see;m.opacity=see?.3:1;m.depthWrite=!see;m.needsUpdate=true;nAcc=0}
+$('#skinOn').addEventListener('change',e=>setSkin(e.target.checked));
+$('#skinSee').addEventListener('change',skinLook);$('#hairOn').addEventListener('change',skinLook);
+
+// ---------- hair and beard (private): a solid block of hair (figure-drawing volume), built as its own shell over the scalp and jaw
+let HAIR=null;
+function buildHair(g){if(!SKIN.hairmesh)return;const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+  const qv=new Int16Array(dec(SKIN.hairmesh.v)),pos=new Float32Array(qv.length);for(let i=0;i<qv.length;i++)pos[i]=qv[i]/50;
+  const gv=new Uint8Array(dec(SKIN.hairmesh.g)),n=gv.length,col=new Float32Array(n*3),c=new THREE.Color(),dark=new THREE.Color(0x3a2a20),grey=new THREE.Color(0x8e8780),white=new THREE.Color(0xe6e2da);
+  const sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+  for(let i=0;i<n;i++){const t=gv[i]/255;c.copy(dark);if(t>.55)c.lerp(white,sm(.55,.75,t));else c.lerp(grey,t*.8);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(pos,3));hg.setAttribute('color',new THREE.BufferAttribute(col,3));
+  hg.setIndex(new THREE.BufferAttribute(new Uint32Array(dec(SKIN.hairmesh.f)),1));hg.computeVertexNormals();
+  HAIR=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0,side:THREE.DoubleSide}));HAIR.userData.name='Hair';SKINM.add(HAIR)}
+
+// ---------- cerebellum and brainstem (beta): brain tissue outside the pial surfaces, split by watershed through the peduncles
+let CBLG=null,cblLoading=false;
+const CBLCOL={cerebellum:0x8fb8de,brainstem:0xe9c46a};
+async function setCbl(on){if(on&&!CBLG){if(cblLoading)return;cblLoading=true;try{if(!window.CBL)await addScript('data/cbl.js');CBLG=new THREE.Group();
+    const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+    for(const nm of ['cerebellum','brainstem']){const qv=new Int16Array(dec(CBL[nm].v)),pos=new Float32Array(qv.length);for(let i=0;i<qv.length;i++)pos[i]=qv[i]/50;
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(dec(CBL[nm].f)),1));g.computeVertexNormals();
+      const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({roughness:.6,metalness:0}));m.userData.name=nm==='cerebellum'?'Cerebellum':'Brainstem';m.userData.key=nm;CBLG.add(m)}
+    inner.add(CBLG)}finally{cblLoading=false}}
+  if(CBLG){CBLG.visible=on;cblColour()}nAcc=0}
+function cblColour(){if(!CBLG)return;for(const m of CBLG.children){const c=m.material.color;
+    if(labelsOn)c.set(CBLCOL[m.userData.key]);
+    else if(m.userData.key==='brainstem')c.set($('#col-wm').value);                                  // brainstem in the white-matter colour
+    else c.set($('#col-lh').value).lerp(new THREE.Color(0x7a4a36),.35).multiplyScalar(.82);          // cerebellum: a darker, browner shade of the cortex
+    if(cine)c.convertSRGBToLinear();m.castShadow=m.receiveShadow=cine;   // cinematic renders in linear light, as the hemisphere colours are
+    m.material.needsUpdate=true}nAcc=0}
+$('#col-wm').addEventListener('input',()=>{try{cblColour()}catch(e){}});$('#col-lh').addEventListener('input',()=>{try{cblColour()}catch(e){}});
+$('#cblOn').addEventListener('change',e=>setCbl(e.target.checked));
+{const _c=colour;colour=function(){_c.apply(this,arguments);try{cblColour()}catch(e){}}}
+// hover names for these two, where the hemispheres aren't in the way
+{const rc=new THREE.Raycaster(),nd=new THREE.Vector2();
+  cv.addEventListener('pointermove',e=>{if(!CBLG||!CBLG.visible||e.buttons||DF.on)return;const r=cv.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(nd,camera);
+    const hit=rc.intersectObjects(CBLG.children,false)[0];if(!hit)return;let hemi=null;try{hemi=pick(e)}catch(_){}
+    if(hemi&&hemi.lp){const wp=H[hemi.h].mesh.localToWorld(hemi.lp.clone());if(wp.distanceTo(camera.position)<hit.distance)return}
+    if(!$('#hoverOn').checked)return;showTagAt(e,hit.object.userData.name)})}
+
+// ---------- sulci: deep band where two specific gyri meet (fundus and banks, deeper than 2 mm); circular sulcus from its label; interhemispheric = medial cortex near the midline
+const SDEF=[
+  ['Central sulcus',['Precentral gyrus'],['Postcentral gyrus'],'lat',1],
+  ['Sylvian fissure',['Superior temporal gyrus',"Transverse temporal (Heschl's) gyrus",'Temporal pole'],['IFG, pars opercularis','IFG, pars triangularis','IFG, pars orbitalis','Orbital gyri','Precentral gyrus','Postcentral gyrus','Supramarginal gyrus'],'lat',1],
+  ['Parieto-occipital sulcus',['Precuneus'],['Cuneus'],'med',1],
+  ['Calcarine sulcus',['Cuneus'],['Lingual gyrus'],'med',1],
+  ['Cingulate sulcus',['Cingulate gyrus'],['Superior frontal gyrus','Paracentral lobule'],'med',1],
+  ['Superior frontal sulcus',['Superior frontal gyrus'],['Middle frontal gyrus'],'sup',0],
+  ['Inferior frontal sulcus',['Middle frontal gyrus'],['IFG, pars opercularis','IFG, pars triangularis'],'lat',0],
+  ['Precentral sulcus',['Precentral gyrus'],['Superior frontal gyrus','Middle frontal gyrus','IFG, pars opercularis'],'lat',0],
+  ['Postcentral sulcus',['Postcentral gyrus'],['Superior parietal lobule','Supramarginal gyrus'],'lat',0],
+  ['Intraparietal sulcus',['Superior parietal lobule'],['Supramarginal gyrus','Angular gyrus'],'lat',0],
+  ['Superior temporal sulcus',['Superior temporal gyrus'],['Middle temporal gyrus'],'lat',0],
+  ['Inferior temporal sulcus',['Middle temporal gyrus'],['Inferior temporal gyrus'],'lat',0],
+  ['Collateral sulcus',['Fusiform gyrus'],['Parahippocampal gyrus and uncus','Lingual gyrus'],'inf',0],
+  ['Occipitotemporal sulcus',['Inferior temporal gyrus'],['Fusiform gyrus'],'inf',0],
+  ['Olfactory sulcus',['Gyrus rectus'],['Orbital gyri'],'inf',0],
+  ['Circular sulcus of insula',null,null,'lat',1],
+  ['Interhemispheric fissure',null,null,'sup',1]];
+const SN=SDEF.map(d=>d[0]),S_CIRC=SN.indexOf('Circular sulcus of insula'),S_IHF=SN.indexOf('Interhemispheric fissure');
+let selS=-1,hovS=-1,hovH=null;
+function sulcInit(){for(const h in H){const G=H[h];if(G.sul)continue;const n=G.gy.length,A=nbrs(G),gy=G.gy,dm=G.m.depthMax,dep=G.depth,sul=new Uint8Array(n);
+  // a sulcus is two banks facing across a narrow gap: for each deep point, look out along its normal for the opposite bank;
+  // the pair of gyri (this bank, that bank) names the sulcus, wherever the label boundary happens to sit
+  baseNormals(G);const P=G.base,Nn=G.bn,deep=i=>dep[i]/255*dm>.8,pairK=new Map();
+  SDEF.forEach((d,k)=>{if(!d[1])return;for(const x of d[1])for(const y of d[2]){const a=GN.indexOf(x),b=GN.indexOf(y);pairK.set(a*64+b,k);pairK.set(b*64+a,k)}});
+  const C=4,hk=(x,y,z)=>((Math.floor(x/C)*73856093)^(Math.floor(y/C)*19349663)^(Math.floor(z/C)*83492791)),hash=new Map();
+  for(let i=0;i<n;i++){if(!deep(i))continue;const k=hk(P[i*3],P[i*3+1],P[i*3+2]);let l=hash.get(k);if(!l)hash.set(k,l=[]);l.push(i)}
+  const vote=new Int16Array(n).fill(-1),cnt=new Float32Array(SDEF.length);
+  for(let i=0;i<n;i++){if(!deep(i))continue;const a=gy[i];if(a===MW)continue;const x=P[i*3],y=P[i*3+1],z=P[i*3+2],nx=Nn[i*3],ny=Nn[i*3+1],nz=Nn[i*3+2];cnt.fill(0);let any=false;
+    for(let s=1;s<=6;s+=1.5){const qx=x+nx*s,qy=y+ny*s,qz=z+nz*s;const l=hash.get(hk(qx,qy,qz));if(!l)continue;
+      for(const j of l){const b=gy[j];if(b===a)continue;const dx=P[j*3]-x,dy=P[j*3+1]-y,dz=P[j*3+2]-z,dd=Math.hypot(dx,dy,dz);if(dd>6.5||dd<.3)continue;
+        if((dx*nx+dy*ny+dz*nz)<.5*dd)continue;if(nx*Nn[j*3]+ny*Nn[j*3+1]+nz*Nn[j*3+2]>-.2)continue;const k=pairK.get(a*64+b);if(k===undefined)continue;cnt[k]+=1/(1+dd);any=true}}
+    if(any){let bk=0;for(let k=1;k<cnt.length;k++)if(cnt[k]>cnt[bk])bk=k;vote[i]=bk}}
+  // tidy: majority of neighbours (removes speckle, fills small holes on the banks), then drop tiny islands
+  for(let it=0;it<3;it++){const nv=vote.slice();for(let i=0;i<n;i++){if(!deep(i))continue;const c=new Map();c.set(vote[i],1.5);
+      for(let e=A.off[i];e<A.off[i+1];e++){const v=vote[A.lst[e]];c.set(v,(c.get(v)||0)+1)}let best=vote[i],bc=0;for(const [v,cc] of c)if(cc>bc){bc=cc;best=v}nv[i]=best}vote.set(nv)}
+  for(let i=0;i<n;i++)if(vote[i]>=0)sul[i]=vote[i]+1;
+  {const seen=new Uint8Array(n);for(let i=0;i<n;i++){if(!sul[i]||seen[i])continue;const k=sul[i],comp=[i];seen[i]=1;
+      for(let q=0;q<comp.length;q++){const u=comp[q];for(let e=A.off[u];e<A.off[u+1];e++){const w=A.lst[e];if(!seen[w]&&sul[w]===k){seen[w]=1;comp.push(w)}}}
+      if(comp.length<60)for(const u of comp)sul[u]=0}}
+  const CS=GN.indexOf('Circular sulcus of insula');for(let i=0;i<n;i++)if(gy[i]===CS&&!sul[i])sul[i]=S_CIRC+1;
+  // interhemispheric: medial-facing cortex within 8 mm of this hemisphere's midline face (not limbic, not the cut)
+  baseNormals(G);const b=G.base,bn=G.bn,sd=h==='lh'?1:-1;let mx=-1e9;for(let i=0;i<n;i++)mx=Math.max(mx,sd*b[i*3]);
+  for(let i=0;i<n;i++){const g=gy[i];if(sul[i]||g===MW||GL[g]==='Limbic')continue;if(sd*b[i*3]>mx-8&&sd*bn[i*3]>.6)sul[i]=S_IHF+1}
+  G.sul=sul}}
+// the sulcus under (or nearest to) a picked point, searching a few millimetres along the surface
+function sulAt(p){const G=H[p.h];if(!G.sul)sulcInit();if(G.sul[p.v])return G.sul[p.v]-1;const A=nbrs(G),seen=new Set([p.v]);let fr=[p.v];
+  for(let hop=0;hop<8;hop++){const nx=[];for(const u of fr)for(let e=A.off[u];e<A.off[u+1];e++){const w=A.lst[e];if(seen.has(w))continue;seen.add(w);if(G.sul[w])return G.sul[w]-1;nx.push(w)}fr=nx}return -1}
+
+// ---------- quiz: name the highlighted lobe or gyrus, or find it, each from a view chosen to show it best
+const QZ={on:false,tier:3,type:'name',q:null,answered:false,right:0,total:0,streak:0,best:0,views:null,saved:null};
+try{QZ.tier=+localStorage.getItem('brain-quiz-tier')||3;QZ.best=+localStorage.getItem('brain-quiz-best-'+QZ.tier)||0}catch(e){}
+const QLOBES=['Frontal','Parietal','Temporal','Occipital','Limbic','Insula'];
+const QPOOL=GN.map((_,g)=>g).filter(g=>g!==MW&&g!==ISTH&&GN[g]!=='Circular sulcus of insula'&&GL[g]!=='Other');
+const hemiWord=h=>h==='lh'?'left':'right';
+// representative views, chosen the way you'd teach them: lat = lateral, med = medial (other side hidden), sup / inf / ant / post
+const QVIEW={'Superior frontal gyrus':'sup','Middle frontal gyrus':'lat','Frontal pole':'ant','Precentral gyrus':'lat','IFG, pars opercularis':'lat','IFG, pars triangularis':'lat',
+  'IFG, pars orbitalis':'lat','Orbital gyri':'inf','Gyrus rectus':'inf','Paracentral lobule':'med','Postcentral gyrus':'lat','Superior parietal lobule':'sup','Supramarginal gyrus':'lat',
+  'Angular gyrus':'lat','Precuneus':'med','Superior temporal gyrus':'lat',"Transverse temporal (Heschl's) gyrus":'lat','Middle temporal gyrus':'lat','Inferior temporal gyrus':'lat',
+  'Temporal pole':'inf','Fusiform gyrus':'inf','Parahippocampal gyrus and uncus':'med','Cingulate gyrus':'med','Isthmus of cingulate':'med','Lateral occipital gyri':'lat',
+  'Cuneus':'med','Lingual gyrus':'med','Insula, short gyri':'lat','Insula, long gyri':'lat'};
+const QLVIEW={Frontal:'lat',Parietal:'lat',Temporal:'lat',Occipital:'post',Limbic:'med',Insula:'lat'};
+const QSPREAD=new Set(["Transverse temporal (Heschl's) gyrus",'Insula, short gyri','Insula, long gyri']);   // need the Sylvian fissure opened
+const qv=(k,h)=>({lat:h==='lh'?'L':'R',med:h==='lh'?'ML':'MR',sup:'S',inf:'I',ant:'A',post:'P'})[k];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+// ---------- difficulty tiers: what is asked, how finely gyri are split, how many choices
+const TIERS=[null,
+  {name:'Beginner',n:3,mix:{lobe:.65,sul:.35},gyri:null,sul:['Interhemispheric fissure','Central sulcus','Sylvian fissure','Parieto-occipital sulcus']},
+  {name:'Novice',n:4,mix:{lobe:.25,gyr:.45,sul:.3},gyri:'coarse',sul:['Interhemispheric fissure','Central sulcus','Sylvian fissure','Parieto-occipital sulcus','Calcarine sulcus','Cingulate sulcus','Circular sulcus of insula']},
+  {name:'Intermediate',n:5,mix:{gyr:.65,sul:.35},gyri:'binned',sul:['Interhemispheric fissure','Central sulcus','Sylvian fissure','Parieto-occipital sulcus','Calcarine sulcus','Cingulate sulcus','Circular sulcus of insula','Superior frontal sulcus','Inferior frontal sulcus','Precentral sulcus','Postcentral sulcus','Intraparietal sulcus','Superior temporal sulcus']},
+  {name:'Advanced',n:6,mix:{gyr:.65,sul:.35},gyri:'half',sul:null},
+  {name:'Expert',n:8,mix:{gyr:.65,sul:.35},gyri:'split',sul:null,near:true}];
+const gi=n=>GN.indexOf(n);
+const BIN_IFG=['IFG, pars opercularis','IFG, pars triangularis','IFG, pars orbitalis'],BIN_INS=['Insula, short gyri','Insula, long gyri'];
+function gyItem(label,names,view){const gs=names.map(gi);return {kind:'gyr',key:'g:'+label,label,gs,lobe:GL[gs[0]],view:view||QVIEW[names[0]]||'lat',spread:names.some(x=>QSPREAD.has(x))}}
+function gyriItems(mode){const solo=n=>gyItem(n,[n]),all=QPOOL.map(g=>GN[g]);
+  if(mode==='coarse')return [solo('Superior frontal gyrus'),solo('Middle frontal gyrus'),gyItem('Inferior frontal gyrus',BIN_IFG,'lat'),solo('Precentral gyrus'),solo('Postcentral gyrus'),
+    solo('Superior parietal lobule'),solo('Supramarginal gyrus'),solo('Angular gyrus'),solo('Precuneus'),gyItem('Superior temporal gyrus',['Superior temporal gyrus',"Transverse temporal (Heschl's) gyrus"],'lat'),
+    solo('Middle temporal gyrus'),solo('Inferior temporal gyrus'),solo('Fusiform gyrus'),solo('Parahippocampal gyrus and uncus'),solo('Cingulate gyrus'),solo('Lateral occipital gyri'),
+    solo('Cuneus'),solo('Lingual gyrus'),gyItem('Insula',BIN_INS,'lat'),gyItem('Orbitofrontal gyri',['Orbital gyri','Gyrus rectus'],'inf')];
+  const split=all.map(solo),binned=all.filter(n=>!BIN_IFG.includes(n)&&!BIN_INS.includes(n)).map(solo).concat([gyItem('Inferior frontal gyrus',BIN_IFG,'lat'),gyItem('Insula',BIN_INS,'lat')]);
+  if(mode==='binned')return binned;if(mode==='split')return split;return Math.random()<.5?split:binned}
+function qzPools(){const T=TIERS[QZ.tier];
+  return {lobe:QLOBES.map((l,li)=>({kind:'lobe',key:'l:'+l,li,label:l==='Insula'?'Insula':l+' lobe',lobe:l,view:QLVIEW[l],spread:l==='Insula'})),
+    gyr:T.gyri?gyriItems(T.gyri):[],
+    sul:SN.map((n,s)=>({kind:'sul',key:'s:'+n,s,label:n,view:SDEF[s][3],spread:s===S_CIRC})).filter(it=>!T.sul||T.sul.includes(it.label))}}
+function qzNew(){sulcInit();const T=TIERS[QZ.tier],P=qzPools(),h=Math.random()<.5?'lh':'rh';
+  let r=Math.random(),kind='lobe';for(const k in T.mix){if(r<T.mix[k]){kind=k;break}r-=T.mix[k]}
+  const pool=P[kind];QZ.recent=QZ.recent||[];const fresh=pool.filter(x=>!QZ.recent.includes(x.key)),it=rand(fresh.length?fresh:pool);
+  const keep=Math.min(12,Math.max(2,Math.floor((P.lobe.length*(T.mix.lobe?1:0)+P.gyr.length+P.sul.length)*.4)));QZ.recent.push(it.key);while(QZ.recent.length>keep)QZ.recent.shift();
+  qHL=new THREE.Color().setHSL(Math.random(),.78,.55);   // a new highlight colour every question
+  let others=pool.filter(x=>x.key!==it.key);
+  if(kind==='gyr'&&(T.near||QZ.tier>=4)){const same=shuffle(others.filter(x=>x.lobe===it.lobe)),rest=shuffle(others.filter(x=>x.lobe!==it.lobe));others=same.slice(0,T.near?T.n-2:2).concat(rest)}else shuffle(others);
+  const opts=shuffle([it,...others.slice(0,T.n-1)]);
+  QZ.q={it,h,opts,pool,view:qv(it.view,h)};QZ.answered=false;qzShow()}
+const lc=t=>t.replace(/^[A-Z][a-z]/,m=>m.toLowerCase());
+function itWhat(it,h){if(it.kind==='sul'&&it.s===S_IHF)return 'the interhemispheric fissure';return 'the '+hemiWord(h)+' '+lc(it.label)}
+function qzShow(){const q=QZ.q,it=q.it;
+  $('#vis-lh').checked=$('#vis-rh').checked=true;arrange();setSpreadQ(it.spread?100:0);view(q.view);
+  selG=-1;selL=-1;selS=-1;hovS=-1;selSet=null;if(QZ.type==='name')qzMark(it);colour();
+  $('#qzPrompt').textContent=QZ.type==='name'?'Which '+({lobe:'lobe',gyr:'gyrus',sul:'sulcus'})[it.kind]+' is highlighted?':'Click '+itWhat(it,q.h)+'.'+(it.kind==='sul'?' Hover to see which sulcus you’re on.':'');
+  $('#qzOpts').innerHTML=QZ.type==='name'?q.opts.map((o,i)=>'<button data-o="'+i+'"><span class="k">'+(i+1)+'</span>'+o.label+'</button>').join(''):'';
+  $('#quiz').classList.toggle('many',q.opts.length>5);$('#qzOpts').hidden=QZ.type!=='name';$('#qzFb').textContent='';$('#qzFb').className='';$('#qzNext').hidden=true;$('#qzSkip').hidden=false;qzScore()}
+function qzMark(it){if(it.kind==='lobe')selL=LOBES.indexOf(it.lobe);else if(it.kind==='sul')selS=it.s;else if(it.gs.length===1)selG=it.gs[0];else selSet=new Set(it.gs)}
+function qzScore(){$('#qzScore').textContent=QZ.right+' / '+QZ.total+(QZ.streak>1?' · streak '+QZ.streak:'')+(QZ.best?' · best '+QZ.best:'')}
+function qzAnswer(ok,txt){if(QZ.answered)return;QZ.answered=true;QZ.total++;if(ok){QZ.right++;QZ.streak++;if(QZ.streak>QZ.best){QZ.best=QZ.streak;try{localStorage.setItem('brain-quiz-best-'+QZ.tier,QZ.best)}catch(e){}}}else QZ.streak=0;
+  const it=QZ.q.it;$('#qzFb').textContent=ok?'Correct: '+it.label+'.':(txt?txt+' ':'')+'It was the '+(it.label==='Insula'?'insula':lc(it.label))+'.';$('#qzFb').className=ok?'ok':'no';
+  hovS=-1;selG=-1;selL=-1;selS=-1;selSet=null;qzMark(it);colour();
+  $('#qzOpts').querySelectorAll('button').forEach(b=>{b.disabled=true;if(QZ.q.opts[+b.dataset.o].key===it.key)b.className='ok'});
+  $('#qzNext').hidden=false;$('#qzSkip').hidden=true;qzScore();$('#qzNext').focus()}
+$('#qzOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||QZ.answered)return;const ok=QZ.q.opts[+b.dataset.o].key===QZ.q.it.key;if(!ok)b.className='no';qzAnswer(ok)});
+// find mode: a click (not a drag) on the brain answers
+{let dn=null;cv.addEventListener('pointerdown',e=>{if(QZ.on)dn={x:e.clientX,y:e.clientY}},{capture:true});
+  cv.addEventListener('pointerup',e=>{if(!QZ.on||QZ.type!=='find'||QZ.answered||!dn)return;const mv=Math.hypot(e.clientX-dn.x,e.clientY-dn.y);dn=null;if(mv>5||e.button!==0)return;
+    const p=pick(e);if(!p)return;const g=H[p.h].gy[p.v],q=QZ.q,it=q.it;let hit,what;
+    if(it.kind==='sul'){const sv=sulAt(p);if(sv<0)return;hit=sv===it.s;what=lc(SN[sv]);if(hit&&it.s===S_IHF){qzAnswer(true);return}}
+    else if(it.kind==='lobe'){hit=GL[g]===it.lobe;what=GL[g]==='Insula'?'insula':lc(GL[g])+' lobe'}
+    else{hit=it.gs.includes(g);const own=q.pool.find(x=>x.gs&&x.gs.includes(g));what=own?lc(own.label):lc(GN[g])}
+    const ok=hit&&p.h===q.h;qzAnswer(ok,ok?'':hit?'Right structure, wrong side.':'You clicked the '+hemiWord(p.h)+' '+what+'.')},{capture:true})}
+{let ht=0;cv.addEventListener('pointermove',e=>{if(!QZ.on||QZ.type!=='find'||QZ.answered||!QZ.q||QZ.q.it.kind!=='sul'||e.buttons)return;const t=performance.now();if(t-ht<50)return;ht=t;
+  const p=pick(e),sv=p?sulAt(p):-1,hh=p?p.h:null;if(sv!==hovS||hh!==hovH){hovS=sv;hovH=hh;colour()}});
+  cv.addEventListener('pointerleave',()=>{if(QZ.on&&hovS>=0){hovS=-1;colour()}})}
+function setSpreadQ(v){const s=$('#spreadQ');if(+s.value===v)return;s.value=v;s.dispatchEvent(new Event('input'))}
+function qzOffset(){}
+document.querySelector('aside').prepend($('#quiz'));
+new ResizeObserver(()=>{try{qzOffset()}catch(e){}}).observe(cv);
+function setQuiz(on){if(on===QZ.on)return;QZ.on=on;hlStrong=on;$('#quizTog').setAttribute('aria-pressed',on);$('#quiz').hidden=!on;document.querySelector('aside').classList.toggle('quizmode',on);document.querySelector('aside').scrollTop=0;$('#pick').hidden=true;qzOffset();
+  if(on){try{if(MR.on)setMPR(false)}catch(e){}try{if(DF.on)setDF(false)}catch(e){}
+    QZ.saved={labels:labelsOn,hover:$('#hoverOn').checked,spread:+$('#spreadQ').value,expl:+$('#explodeQ').value,book:+$('#book').value,gap:+$('#gap').value,lh:$('#vis-lh').checked,rh:$('#vis-rh').checked,selG};
+    if(labelsOn)setLabels(false);$('#hoverOn').checked=false;
+    for(const [id,v] of [['#explodeQ',0],['#book',0],['#gap',0]]){const el=$(id);if(+el.value!==v){el.value=v;el.dispatchEvent(new Event('input'))}}
+    QZ.right=QZ.total=QZ.streak=0;qzNew()}
+  else{const s=QZ.saved;selG=s?s.selG:-1;selL=-1;selS=-1;hovS=-1;selSet=null;qHL=null;if(s){$('#hoverOn').checked=s.hover;$('#vis-lh').checked=s.lh;$('#vis-rh').checked=s.rh;
+      for(const [id,v] of [['#explodeQ',s.expl],['#book',s.book],['#gap',s.gap]]){const el=$(id);el.value=v;el.dispatchEvent(new Event('input'))}setSpreadQ(s.spread);arrange();if(s.labels)setLabels(true)}colour()}}
+{const _st=showTagAt;showTagAt=function(){if(QZ.on)return;return _st.apply(this,arguments)}}
+$('#quizTog').addEventListener('click',e=>{e.stopPropagation();setQuiz(!QZ.on)});$('#qzClose').addEventListener('click',()=>setQuiz(false));
+$('#qzNext').addEventListener('click',qzNew);$('#qzSkip').addEventListener('click',()=>{QZ.streak=0;qzNew()});
+function qzTierSet(t){QZ.tier=t;$('#qzTierName').textContent=TIERS[t].name;$('#qzTier').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===t));try{localStorage.setItem('brain-quiz-tier',t);QZ.best=+localStorage.getItem('brain-quiz-best-'+t)||0}catch(e){}}
+qzTierSet(QZ.tier);
+seg('#qzTier','l',v=>{qzTierSet(+v);QZ.recent=[];QZ.right=QZ.total=QZ.streak=0;QZ.q=null;if(QZ.on)qzNew()});
+seg('#qzType','t',v=>{QZ.type=v;if(QZ.on)qzNew()});
+addEventListener('keydown',e=>{if(!QZ.on||e.target.matches('input[type=text],textarea,select'))return;
+  if(e.key==='Escape'){setQuiz(false);return}
+  if(!QZ.answered&&QZ.type==='name'&&/^[1-8]$/.test(e.key)){const b=$('#qzOpts').querySelectorAll('button')[+e.key-1];if(b)b.click()}
+  else if(QZ.answered&&(e.key==='Enter'||e.key===' '||e.key==='n'||e.key==='N')){e.preventDefault();qzNew()}});
+
+addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=search],input[type=number],input:not([type]),textarea,select'))return;if((e.key==='q'||e.key==='Q')&&!e.ctrlKey&&!e.metaKey)setQuiz(!QZ.on)});
 }
 </script>
 </body>
