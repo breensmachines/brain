@@ -454,7 +454,7 @@ async function load(){
   const c=new THREE.Box3().union(H.lh.mesh.geometry.boundingBox).union(H.rh.mesh.geometry.boundingBox).getCenter(new THREE.Vector3());
   inner.position.copy(c).negate();
   busyEl.hidden=true;$('#views').hidden=false;resize();$('#hint').hidden=false;
-  colour();arrange();meas();view('L');
+  colour();arrange();meas();view('L');setLabels(true);setMPR(true);   // default: MRI with gyral colour labels
 }
 load().catch(e=>fail(e.message));
 
