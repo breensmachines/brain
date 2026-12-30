@@ -170,6 +170,7 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
         <div class="row"><input type="checkbox" id="mXh" checked><label for="mXh">Crosshair lines (X); the coloured dots at the edges stay and can be dragged to move one plane</label></div>
         <div class="row"><input type="checkbox" id="mInv"><label for="mInv">Invert the image (I)</label></div>
         <div class="row"><input type="checkbox" id="mOut" checked><label for="mOut">Pial outline on the slices (gyrus colours when labels are on)</label></div>
+        <div class="lab"><span>Outline thickness</span><span id="mOutWv">1×</span></div><input type="range" id="mOutW" min="0.25" max="5" step="0.25" value="1" aria-label="Outline thickness">
         <div class="row"><input type="checkbox" id="mHov" checked><label for="mHov">Name the gyrus under the mouse on the slices (nearest labelled cortex; can be off near sulci and the midline)</label></div>
         </details>
         <details class="sub"><summary>In 3D</summary>
@@ -959,7 +960,7 @@ function drawPane(P){const c=P.cv,dpr=Math.min(devicePixelRatio,2),w=c.clientWid
   if($('#mOut').checked){const S=contour(P),paths=new Map(),lc=$('#col-lh').value;
     for(let q=0;q<S.g.length;q++){const col=labelsOn?'#'+colOf(H[S.h[q]].gy[S.g[q]]).getHexString():'#ff6b57';let p=paths.get(col);if(!p){p=new Path2D();paths.set(col,p)}
       p.moveTo(G.X(S.p[q*4]),G.Y(S.p[q*4+1]));p.lineTo(G.X(S.p[q*4+2]),G.Y(S.p[q*4+3]))}
-    x.lineWidth=labelsOn?1.1:.8;for(const [col,p] of paths){x.strokeStyle=col;x.stroke(p)}}
+    x.lineWidth=(labelsOn?1.1:.8)*outW;for(const [col,p] of paths){x.strokeStyle=col;x.stroke(p)}}
   {const OL=optOnSlice();if(OL){x.fillStyle='rgba(255,220,80,.45)';x.strokeStyle='rgba(255,220,80,.95)';x.lineWidth=1;const s0=MR.cross[V.n];
     for(const [p,r] of OL){const d=Math.abs(p[V.n]-s0);if(d>=r)continue;const rr=Math.sqrt(r*r-d*d)*G.s;x.beginPath();x.arc(G.X(dot3(p,V.r)),G.Y(dot3(p,V.d)),rr,0,7);x.fill()}}}
   // crosshair: the other two planes, in their colours, with a gap at the centre
@@ -1039,6 +1040,8 @@ $('#mSer').addEventListener('change',e=>useSeries(e.target.value));
 $('#mprTog').addEventListener('click',e=>{e.stopPropagation();setMPR(!MR.on)});$('#mprTog2').addEventListener('click',()=>setMPR(!MR.on));
 $('#mLev').addEventListener('input',e=>setWL(+e.target.value,MR.wl[MR.sid][1]));$('#mWid').addEventListener('input',e=>setWL(MR.wl[MR.sid][0],+e.target.value));
 $('#mOut').addEventListener('change',()=>{for(const k in MR.panes)MR.dirty.add(k)});
+let outW=1;try{outW=+localStorage.getItem('brain-mri-outw')||1}catch(e){}$('#mOutW').value=outW;$('#mOutWv').textContent=outW+'×';   // outline thickness on the slices
+$('#mOutW').addEventListener('input',e=>{outW=+e.target.value;$('#mOutWv').textContent=outW+'×';try{localStorage.setItem('brain-mri-outw',outW)}catch(err){}for(const k in MR.panes)MR.dirty.add(k)});
 $('#m3d').addEventListener('change',()=>{MR.p3=true});
 $('#mClip').addEventListener('change',e=>{MR.clip=e.target.value;$('#mFlip').hidden=MR.clip==='none';MR.p3=true;lastCK='';applyClip()});
 $('#mFlip').addEventListener('click',()=>{MR.flip=!MR.flip;$('#mFlip').setAttribute('aria-pressed',MR.flip);lastCK=''});
