@@ -501,6 +501,7 @@ function arrange(){
       const mx=(h==='lh'?G.bb.max.x:G.bb.min.x)+p0,hy=front?G.bb.min.y:G.bb.max.y,phi=(front?1:-1)*th*(h==='lh'?1:-1),rx=p0-mx,ry=-hy;
       m.position.set(mx+rx*Math.cos(phi)-ry*Math.sin(phi),hy+rx*Math.sin(phi)+ry*Math.cos(phi),0);m.rotation.set(0,0,phi)}
     H.lh.mesh.visible=$('#vis-lh').checked;H.rh.mesh.visible=$('#vis-rh').checked}
+  try{explodeExtras(+(($('#explode')||{value:0}).value)/100)}catch(e){}   // cerebellum, globes and optic nerves follow the explode slider
   root.updateMatrixWorld(true);updateClip();nAcc=0;try{_wbc=null}catch(e){}
 }
 const box=new THREE.Box3();
@@ -960,7 +961,7 @@ function drawPane(P){const c=P.cv,dpr=Math.min(devicePixelRatio,2),w=c.clientWid
     for(let q=0;q<S.g.length;q++){const col=labelsOn?'#'+colOf(H[S.h[q]].gy[S.g[q]]).getHexString():'#ff6b57';let p=paths.get(col);if(!p){p=new Path2D();paths.set(col,p)}
       p.moveTo(G.X(S.p[q*4]),G.Y(S.p[q*4+1]));p.lineTo(G.X(S.p[q*4+2]),G.Y(S.p[q*4+3]))}
     x.lineWidth=(labelsOn?1.1:.8)*outW;for(const [col,p] of paths){x.strokeStyle=col;x.stroke(p)}}
-  {const OL=optOnSlice();if(OL){x.fillStyle='rgba(255,220,80,.45)';x.strokeStyle='rgba(255,220,80,.95)';x.lineWidth=1;const s0=MR.cross[V.n];
+  {const OL=null;if(OL){x.fillStyle='rgba(255,220,80,.45)';x.strokeStyle='rgba(255,220,80,.95)';x.lineWidth=1;const s0=MR.cross[V.n];
     for(const [p,r] of OL){const d=Math.abs(p[V.n]-s0);if(d>=r)continue;const rr=Math.sqrt(r*r-d*d)*G.s;x.beginPath();x.arc(G.X(dot3(p,V.r)),G.Y(dot3(p,V.d)),rr,0,7);x.fill()}}}
   // crosshair: the other two planes, in their colours, with a gap at the centre
   const cu=dot3(MR.cross,V.r),cvv=dot3(MR.cross,V.d),X0=G.X(cu),Y0=G.Y(cvv),gap=10;x.lineWidth=.75;
@@ -1249,7 +1250,7 @@ const OPT2={"mesh":{"v":"aPcw++EGb/cf+9EGbvc3+8YGZvcu+/8GbfcY++sGaPcy+xwHbPcZ+ww
   const qv=new Int16Array(dec(OPT2.mesh.v)),pos=new Float32Array(qv.length);for(let i=0;i<qv.length;i++)pos[i]=qv[i]/100;
   const fi=OPT2.mesh.f32?new Uint32Array(dec(OPT2.mesh.f)):new Uint16Array(dec(OPT2.mesh.f));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(fi,1));g.computeVertexNormals();
-  const st=new THREE.Mesh(g,mat);st.userData.name='Optic chiasm and tracts';OPTG.add(st);
+  const st=new THREE.Mesh(g,mat);st.userData.name='Optic chiasm and tracts';OPTG.add(st);OPT2.st=st;
   OPT2.n={};EYES.list.forEach((E,ix)=>{const k=ix===0?'nerveL':'nerveR',P=OPT2.dyn[k].map(p=>new THREE.Vector3(...p)),c=E.g.position;
     P[0]=c.clone().add(P[0].clone().sub(c).setLength(EYE_R-.6));   // insertion sits just inside the sclera so the tube emerges from it
     const s=[0];for(let i=1;i<P.length;i++)s.push(s[i-1]+P[i].distanceTo(P[i-1]));
@@ -1259,10 +1260,15 @@ const _qr=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new
 function optFrame(){if(!OPTG.visible)return;for(const k in OPT2.n){const N=OPT2.n[k],E=N.E;
   // the insertion rides on the globe; the rest of the free segment takes up the slack, fading to zero where it meets the fixed part
   _qrel.copy(E.g.quaternion).multiply(_qr);const ins=N.e0.clone().applyQuaternion(_qrel).add(E.g.position),d=ins.sub(N.P[0]);
-  const key=d.x.toFixed(2)+','+d.y.toFixed(2)+','+d.z.toFixed(2);if(key===N.key)continue;N.key=key;
-  const Q=N.P.map((p,i)=>{const w=Math.pow(1-N.s[i]/N.L,2);return p.clone().addScaledVector(d,w)});
+  const sh=OPT2.shift||new THREE.Vector3(),key=d.x.toFixed(2)+','+d.y.toFixed(2)+','+d.z.toFixed(2)+','+sh.y.toFixed(2);if(key===N.key)continue;N.key=key;
+  const Q=N.P.map((p,i)=>{const w=Math.pow(1-N.s[i]/N.L,2);return p.clone().addScaledVector(d,w).addScaledVector(sh,1-w)});   // the chiasm end slides with the chiasm
   N.m.geometry.dispose();N.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Q),Q.length*3,1.9,16,false);nAcc=0}}
 
+// explode (0-1): the globes move forward and out with the hemispheres, the cerebellum drops back and down; the chiasm and tracts only slide forward a little and the nerves stretch between them
+function explodeExtras(x){for(const E of EYES.list){if(!E.base)E.base=E.g.position.clone();const sx=Math.sign(E.base.x)||1;E.g.position.set(E.base.x+sx*35*x,E.base.y+30*x,E.base.z)}
+  OPT2.shift=new THREE.Vector3(0,8*x,0);if(OPT2.st)OPT2.st.position.copy(OPT2.shift);
+  if(CBLG)for(const m of CBLG.children)if(m.userData.key==='cerebellum')m.position.set(0,-30*x,-30*x);
+  nAcc=0}
 // ---------- skin (private copy only): surface from the full MPRAGE, with eye openings so the globes show through
 let SKINM=null,skinLoading=false;
 async function setSkin(on){if(on&&!SKINM){if(skinLoading)return;skinLoading=true;try{if(!window.SKIN)await addScript('data/skin.js');
@@ -1297,7 +1303,7 @@ async function setCbl(on){if(on&&!CBLG){if(cblLoading)return;cblLoading=true;try
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(dec(CBL[nm].f)),1));g.computeVertexNormals();
       const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({roughness:.6,metalness:0}));m.userData.name=nm==='cerebellum'?'Cerebellum':'Brainstem';m.userData.key=nm;CBLG.add(m)}
     inner.add(CBLG)}finally{cblLoading=false}}
-  if(CBLG){CBLG.visible=on;cblColour()}nAcc=0}
+  if(CBLG){CBLG.visible=on;cblColour();try{arrange()}catch(e){}}nAcc=0}
 function cblColour(){if(!CBLG)return;for(const m of CBLG.children){const c=m.material.color;
     if(labelsOn)c.set(CBLCOL[m.userData.key]);
     else if(m.userData.key==='brainstem')c.set($('#col-wm').value);                                  // brainstem in the white-matter colour
