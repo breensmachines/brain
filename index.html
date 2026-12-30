@@ -597,10 +597,10 @@ function explodeOffsets(h,x){const G=H[h],b=G.base,gy=G.gy,n=gy.length,off=new F
     if(LOBES[l]==='Limbic'||LOBES[l]==='Insula'){const sx=h==='lh'?-1:1;if(LD[l][0]*sx<.2){LD[l][0]+=sx*.6;const L=Math.hypot(...LD[l]);LD[l]=LD[l].map(q=>q/L)}}}
   for(let g=0;g<NG;g++){const c=cg[g*4+3],l=LOBE_OF[g];GD[g]=c&&cl[l*4+3]?dir([cg[g*4],cg[g*4+1],cg[g*4+2]],[cl[l*4]/cl[l*4+3],cl[l*4+1]/cl[l*4+3],cl[l*4+2]/cl[l*4+3]],c):[0,0,0]}
   const sx=h==='lh'?-1:1,CG=new Set([CING_A,CING_P]),UPG=new Set([GN.indexOf('Superior frontal gyrus'),PCL_A,PCL_P,GN.indexOf('Precuneus')]),nrm=v=>{const L=Math.hypot(...v)||1;return v.map(q=>q/L)};
-  for(const g of CG)GD[g]=nrm([sx*.5,0,1]);for(const g of UPG)if(GD[g])GD[g]=nrm([GD[g][0],GD[g][1],GD[g][2]+1.2]);
+  for(const g of CG)GD[g]=nrm([sx*.8,0,.6]);for(const g of UPG)if(GD[g])GD[g]=nrm([GD[g][0],GD[g][1],GD[g][2]+2.5]);
   for(let i=0;i<n;i++){const g=gy[i];if(g===MW)continue;const l=LOBE_OF[g],ld=LD[l],gd=GD[g];if(!ld||!gd)continue;
-    for(let k=0;k<3;k++)off[i*3+k]=a*26*ld[k]+bb*16*gd[k];
-    if(CG.has(g)){off[i*3]+=a*sx*10;off[i*3+2]+=a*14}else if(UPG.has(g))off[i*3+2]+=a*10}
+    for(let k=0;k<3;k++)off[i*3+k]=a*26*ld[k]+bb*20*gd[k];
+    if(CG.has(g)){off[i*3]+=a*sx*16;off[i*3+2]+=a*8}else if(UPG.has(g))off[i*3+2]+=a*24+bb*12}   // medial gyri above the cingulate rise well clear of it
   return off}
 function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer+':'+[...hiddenL].sort().join(',');if(k===idxKey)return;idxKey=k;
   for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
