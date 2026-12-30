@@ -614,8 +614,10 @@ function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer+':'+[
       if(phase){const ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue}
       out[n++]=a;out[n++]=b;out[n++]=c}
     mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1));
-    if(!H[h].mwMesh){const g2=new THREE.BufferGeometry();for(const k in mesh.geometry.attributes)g2.setAttribute(k,mesh.geometry.attributes[k]);
-      H[h].mwMesh=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:0,side:THREE.DoubleSide,transparent:true,depthWrite:false}));H[h].mwMesh.visible=false;mesh.add(H[h].mwMesh)}
+    if(!H[h].mwMesh){const g2=new THREE.BufferGeometry(),m2=mesh.material.clone();m2.onBeforeCompile=mesh.material.onBeforeCompile;m2.transparent=true;m2.depthWrite=false;   // same look as the hemisphere
+      const mm=H[h].mwMesh=new THREE.Mesh(g2,m2);mm.visible=false;mesh.add(mm);
+      mm.onBeforeRender=()=>{const A=mesh.geometry.attributes;for(const k in A)if(g2.attributes[k]!==A[k])g2.setAttribute(k,A[k])}}   // follow the hemisphere's attributes (colours and normals get replaced)
+    {const A=mesh.geometry.attributes,g2=H[h].mwMesh.geometry;for(const k in A)if(g2.attributes[k]!==A[k])g2.setAttribute(k,A[k])}
     H[h].mwMesh.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(mw),1))}
   nAcc=0;try{_wbc=null}catch(e){}
   buildShells(phase>0||hiddenL.size>0)}
