@@ -606,22 +606,13 @@ function explodeIndex(x){const phase=x<=0?0:(x<=.5?1:2),k=phase+':'+labVer+':'+[
   for(const h in H){const {idx0,gy,mesh}=H[h];if(!idx0)continue;
     if(!phase&&!hiddenL.size){mesh.geometry.setIndex(new THREE.BufferAttribute(idx0,1));continue}
     const hid=i=>hiddenL.has(LOBE_OF[gy[i]]);
-    const grp=phase===1?(i=>LOBE_OF[gy[i]]):phase===2?(i=>gy[i]):(i=>0);const out=new Uint32Array(idx0.length);let n=0;const mw=[];
+    const grp=phase===1?(i=>LOBE_OF[gy[i]]):phase===2?(i=>gy[i]):(i=>0);const out=new Uint32Array(idx0.length);let n=0;
     for(let f=0;f<idx0.length;f+=3){const a=idx0[f],b=idx0[f+1],c=idx0[f+2];
       if(hiddenL.size&&(hid(a)||hid(b)||hid(c)))continue;
       if(phase&&(gy[a]===CSI||gy[b]===CSI||gy[c]===CSI))continue;
-      if(phase&&(gy[a]===MW||gy[b]===MW||gy[c]===MW)){mw.push(a,b,c);continue}   // the medial cut goes to its own mesh, which fades out
       if(phase){const ga=grp(a);if(ga!==grp(b)||ga!==grp(c))continue}
       out[n++]=a;out[n++]=b;out[n++]=c}
-    mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1));
-    if(!H[h].mwMesh){const g2=new THREE.BufferGeometry(),m2=mesh.material.clone(),fade=m2.userData.fade={value:1};   // same look as the hemisphere, faded by dithering
-      // (real transparency renders dark here: the frame is drawn over a transparent background, so it fades by discarding a growing share of pixels instead)
-      m2.onBeforeCompile=sh=>{mesh.material.onBeforeCompile(sh);sh.uniforms.uFade=fade;sh.fragmentShader='uniform float uFade;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)>uFade)discard;')};
-      m2.customProgramCacheKey=()=>'mwfade';
-      const mm=H[h].mwMesh=new THREE.Mesh(g2,m2);mm.visible=false;mesh.add(mm);
-      mm.onBeforeRender=()=>{const A=mesh.geometry.attributes;for(const k in A)if(g2.attributes[k]!==A[k])g2.setAttribute(k,A[k])}}   // follow the hemisphere's attributes (colours and normals get replaced)
-    {const A=mesh.geometry.attributes,g2=H[h].mwMesh.geometry;for(const k in A)if(g2.attributes[k]!==A[k])g2.setAttribute(k,A[k])}
-    H[h].mwMesh.geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(mw),1))}
+    mesh.geometry.setIndex(new THREE.BufferAttribute(out.slice(0,n),1))}
   nAcc=0;try{_wbc=null}catch(e){}
   buildShells(phase>0||hiddenL.size>0)}
 // ---------- seals over the openings of separated pieces: membrane kept below its own gyral surface; cortex at the rim, white matter centrally
@@ -694,7 +685,7 @@ let labVer=0;
 // ---------- Sylvian spread
 function applySpread(){
   const t=$('#spread').value/100,x=$('#explode').value/100;$('#sylv').textContent=Math.round(t*100)+'%';$('#expv').textContent=Math.round(x*100)+'%';
-  explodeIndex(x);try{mwFade(x)}catch(e){}
+  explodeIndex(x);
   for(const h in H){const {base,D,mesh}=H[h];if(!D)continue;const pa=mesh.geometry.attributes.position,a=pa.array,E=explodeOffsets(h,x);
     if(!H[h].pre||H[h].pre.length!==a.length)H[h].pre=new Float32Array(a.length);const PR=H[h].pre,Z=H[h].dfz;
     for(let i=0;i<a.length;i++){const v=base[i]+t*D[i]+E[i];PR[i]=v;a[i]=Z?v+Z[i]:v}try{if(DF.pokes.some(p=>p.h===h))dfApply(h,true)}catch(e){}
@@ -707,8 +698,6 @@ $('#explodeQ').addEventListener('input',()=>{$('#explode').value=$('#explodeQ').
 $('#spread').addEventListener('input',()=>{$('#spreadQ').value=$('#spread').value;applySpread()});
 $('#spreadQ').addEventListener('input',()=>{$('#spread').value=$('#spreadQ').value;applySpread()});
 // ---------- hide / show gyri
-// the medial cut (non-cortical white matter) fades out over the first 30% of the explode slider, so it doesn't block the pieces
-function mwFade(x){for(const h in H){const m=H[h].mwMesh;if(!m)continue;const o=Math.max(0,1-x/.3);m.material.userData.fade.value=o;m.visible=x>0&&o>.01}}
 function rebuildIndex(){labVer++;idxKey='';const ex=+$('#explode').value/100;if(ex>0){applySpread();return}explodeIndex(0)}
 function lobeVis(){explodeIndex(+$('#explode').value/100);buildList();$('#showAllL').hidden=!hiddenL.size}
 function buildList(){
