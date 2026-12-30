@@ -149,12 +149,11 @@ textarea{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:
       <button id="mprTog2" aria-pressed="false" style="width:100%;font-weight:800">Show MRI slices (M)</button>
       <div id="mriCtl" hidden>
         <div class="row"><label for="mSer">Series</label><select id="mSer" style="flex:2"></select></div>
-        <div class="row" id="ovRow"><label for="mOv">Overlay</label><select id="mOv" style="flex:2"><option value="off">None</option><option value="blend">Blend</option><option value="hot">Colour overlay</option><option value="mg">Magenta / green</option><option value="ck">Checkerboard</option></select></div>
+        <div class="row" id="ovRow"><label for="mOv">Overlay</label><select id="mOv" style="flex:2"><option value="off">None</option><option value="blend">Blend</option><option value="hot">Colour overlay</option><option value="mg">Magenta / green</option></select></div>
         <div id="ovCtl" hidden>
           <div class="row"><label for="mOs">Overlay series</label><select id="mOs" style="flex:2"></select></div>
           <div class="row"><input type="checkbox" id="mOinv" checked><label for="mOinv">Invert the overlay (white matter bright; on by default for the 3D IR)</label></div>
           <div id="ovA"><div class="lab"><span>Overlay opacity</span><span id="mOav">50%</span></div><input type="range" id="mOa" min="0" max="100" value="50" aria-label="Overlay opacity"></div>
-          <div id="ovC" hidden><div class="lab"><span>Checker size</span><span id="mCkv">12 mm</span></div><input type="range" id="mCk" min="3" max="40" value="12" aria-label="Checker size"></div>
           <details class="sub"><summary>Overlay window</summary>
           <div class="lab"><span>Overlay level</span></div><input type="range" id="mOl" min="0" max="255" value="128" aria-label="Overlay level">
           <div class="lab"><span>Overlay width</span></div><input type="range" id="mOw" min="2" max="400" value="255" aria-label="Overlay width">
@@ -1053,7 +1052,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=
 new ResizeObserver(()=>{if(MR.on)for(const k in MR.panes)MR.dirty.add(k)}).observe(mprEl);
 // redraw outline colours when labels or colours change
 const _colour=colour;colour=function(){_colour.apply(this,arguments);if(MR&&MR.on)for(const k in MR.panes)MR.dirty.add(k)};
-function ovSync(){$('#ovCtl').hidden=MR.ov==='off';$('#ovA').hidden=MR.ov==='ck'||MR.ov==='mg';$('#ovC').hidden=MR.ov!=='ck';
+function ovSync(){$('#ovCtl').hidden=MR.ov==='off';$('#ovA').hidden=MR.ov==='ck'||MR.ov==='mg';
   const ids=MRI_INFO.series.map(s=>s.id).filter(i=>i!==MR.sid);if(!ids.includes(MR.osid))MR.osid=ids.includes('mri_ir')?'mri_ir':ids.includes('mri_t1')?'mri_t1':ids[0]||null;
   $('#mOs').innerHTML=MRI_INFO.series.filter(s=>s.id!==MR.sid).map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('');if(MR.osid)$('#mOs').value=MR.osid;
   if(MR.oinvFor!==MR.osid){MR.oinvFor=MR.osid;MR.oinv=MR.osid==='mri_ir';$('#mOinv').checked=MR.oinv}
@@ -1063,7 +1062,7 @@ if(MRI_INFO.series.length<2)$('#ovRow').hidden=true;
 $('#mOv').addEventListener('change',e=>{MR.ov=e.target.value;ovSync()});
 $('#mOs').addEventListener('change',e=>{MR.osid=e.target.value;ovSync()});
 $('#mOa').addEventListener('input',e=>{MR.oa=e.target.value/100;$('#mOav').textContent=e.target.value+'%';for(const k in MR.panes)MR.dirty.add(k)});
-$('#mCk').addEventListener('input',e=>{MR.ck=+e.target.value;$('#mCkv').textContent=e.target.value+' mm';for(const k in MR.panes)MR.dirty.add(k)});
+
 const setOWL=()=>{if(!MR.osid||!MR.wl[MR.osid])return;MR.wl[MR.osid]=[+$('#mOl').value,+$('#mOw').value];MR.wlVer++;for(const k in MR.panes)MR.dirty.add(k)};
 $('#mOl').addEventListener('input',setOWL);$('#mOinv').addEventListener('change',e=>{MR.oinv=e.target.checked;for(const k in MR.panes)MR.dirty.add(k)});$('#mOw').addEventListener('input',setOWL);
 $('#mSer').addEventListener('change',()=>ovSync());
